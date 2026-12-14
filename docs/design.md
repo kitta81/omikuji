@@ -1,0 +1,60 @@
+# おみくじ 設計書
+
+この文書は、おみくじの設計・構成の「正」である。機能の振る舞いについては [spec.md](spec.md)、開発のルールと手順については [AGENTS.md](../AGENTS.md) と [docs/skills/](skills/) を参照。
+
+## 1. 全体構成
+
+- シングルページアプリケーション（SPA）。ビルド成果物は静的ファイルのみで、GitHub Pages（`/omikuji/`）から配信される。バックエンドはない
+- React + Vite + TypeScript。UIは Mantine。独自CSSは持たない
+- 保存するのは引いた結果の履歴のみで、localStorage に置く。外部サービスとの通信は行わない
+- PWA対応（vite-plugin-pwa、自動更新）
+
+| ファイル                         | 主な公開物                                         | 役割                                                         |
+| -------------------------------- | -------------------------------------------------- | ------------------------------------------------------------ |
+| `src/domain/types.ts`            | `OmikujiResult` / `FortuneGrade` / `CategoryLevel` | データの形の定義                                             |
+| `src/domain/logic.ts`            | `drawOmikuji` / `addToHistory` / `formatDrawnAt`   | 抽選・履歴追加・日時整形。すべて純粋関数で、乱数は引数で渡す |
+| `src/domain/storage.ts`          | `loadHistory` / `saveHistory` / `parseHistory`     | localStorage への保存・読み込みと、壊れたデータの防御        |
+| `src/components/ResultCard.tsx`  | `ResultCard`                                       | 直近の結果の表示（運勢・メッセージ・項目別運勢）             |
+| `src/components/HistoryList.tsx` | `HistoryList`                                      | 履歴一覧の表示                                               |
+| `src/App.tsx`                    | `App` コンポーネント                               | 組み立て専用。履歴の状態、抽選の実行、保存の同期             |
+| `src/main.tsx`                   | —                                                  | エントリポイント                                             |
+
+## 2. 状態と更新
+
+- 履歴は React の state で持ち、初期値は localStorage から読み込む。新しい順に並んだ配列で、先頭が直近の結果
+- 「おみくじを引く」で `drawOmikuji(Math.random, id, Date.now())` を実行し、`addToHistory` で先頭に追加する
+- 履歴が変わるたびに localStorage へ保存する（`useEffect`）
+- 「履歴を消す」で履歴を空にする
+
+## 3. 抽選の計算
+
+- 総合運勢と項目別レベルは重み付き抽選（`pickWeighted`）。乱数は `[0, 1)` を返す関数を引数で受け取り、テストでは固定値や列を注入する
+- 乱数の消費順は 総合運勢 → メッセージ → 項目別運勢（項目順）で固定する
+- 重みテーブルとメッセージ候補は `src/domain/logic.ts` 内に持ち、仕様書の数値と一致させる
+- 履歴の上限は `MAX_HISTORY = 20` 件
+
+## 4. 保存スキーマ
+
+- キーは `omikuji-history`、形式は `{ version: 1, items: [...] }`（`SCHEMA_VERSION = 1`）
+- 読み込みは防御的に行う。壊れたJSON・未知のバージョンは空配列、不正な要素（型違い・未知の運勢やレベル）は除いて読み込む
+- スキーマを変えるときは AGENTS.md の「スキーマ変更の作法」に従い、旧形式からの移行とテストを入れる
+
+## 5. テスト
+
+- ロジック（抽選の重み境界・履歴の上限・日時整形）と保存（読み書き・壊れたデータ）は純粋関数として単体テストする。乱数はスタブを注入して決定的にする
+- 画面は React Testing Library で、抽選表示・復元・履歴表示・履歴削除を確認する（`Math.random` をモックして固定する）
+- カバレッジ閾値は全項目90%。E2E（Playwright）は引く→再読み込みで復元、の流れを確認する
+
+## 6. 配信・CI・リリース
+
+- デプロイは GitHub Actions から gh-pages ブランチへ（deploy.yml）。PRプレビューも gh-pages 方式前提（preview.yml）
+- CI（ci.yml）は型チェック・Lint・カバレッジ付きテスト・ビルド・E2E・npm audit。CodeQL は別ワークフロー
+- バージョン管理と CHANGELOG は release-please。リリースPRのマージ条件は AGENTS.md の「リリース方針」を参照
+- 死活監視（uptime.yml）の対象は公開サイト1つ: おみくじ（https://kitta81.github.io/omikuji/）
+- メトリクス履歴は metrics ブランチに記録し、README のカバレッジバッジに使う
+
+## 7. バックエンド・エラー監視を使わない判断
+
+- テンプレート元（todo-app）には Supabase 同期と Sentry があるが、このアプリは端末内だけで完結する小さな道具のため、どちらも外した
+- 環境変数は不要（`.env.example` 参照）。deploy.yml でも環境変数を渡さない
+- 将来必要になったら、ユーザーの判断を仰いでから導入する

@@ -1,0 +1,111 @@
+import type { CategoryLevel, FortuneGrade, OmikujiResult } from './types';
+
+// 履歴に残す最大件数。超えた分は古いものから捨てる。
+export const MAX_HISTORY = 20;
+
+// 総合運勢の抽選テーブル。weight の合計は100。
+const GRADE_TABLE: { grade: FortuneGrade; weight: number; messages: string[] }[] = [
+  {
+    grade: '大吉',
+    weight: 10,
+    messages: [
+      '願っていたことが実を結びそう。思い切って進めてみよう',
+      '追い風が吹いている。新しい一歩に最適な日',
+      '周りからの助けが集まる。感謝を忘れずに',
+    ],
+  },
+  {
+    grade: '中吉',
+    weight: 20,
+    messages: [
+      '着実に進めば良い結果につながる',
+      '小さな幸運が重なる日。見逃さないように',
+      '計画通りに進めて問題なし。油断は禁物',
+    ],
+  },
+  {
+    grade: '小吉',
+    weight: 20,
+    messages: [
+      'ささやかな喜びがありそう。日常を大切に',
+      '焦らず一歩ずつ。確かな前進が見える',
+      '身近な人との会話にヒントがある',
+    ],
+  },
+  {
+    grade: '吉',
+    weight: 25,
+    messages: [
+      '平穏な一日。いつも通りの過ごし方が吉',
+      '無理のない範囲で挑戦してみよう',
+      '整理整頓で運気も整う',
+    ],
+  },
+  {
+    grade: '末吉',
+    weight: 15,
+    messages: [
+      '今は種まきの時期。結果は後からついてくる',
+      '慎重に進めれば難を避けられる',
+      '待つことも大切。タイミングを見極めて',
+    ],
+  },
+  {
+    grade: '凶',
+    weight: 10,
+    messages: [
+      '今日は無理をしない日。休息を優先しよう',
+      '慎重な判断を。大きな決断は先延ばしが吉',
+      '厄落としの日。身の回りを整えて運気を入れ替えよう',
+    ],
+  },
+];
+
+// 項目別運勢の項目と、レベルの抽選テーブル（weight の合計は100）。
+const CATEGORY_LABELS = ['仕事運', '金運', '健康運', '恋愛運'];
+const LEVEL_TABLE: { level: CategoryLevel; weight: number }[] = [
+  { level: '絶好調', weight: 15 },
+  { level: '好調', weight: 30 },
+  { level: 'まずまず', weight: 30 },
+  { level: 'やや注意', weight: 15 },
+  { level: '注意', weight: 10 },
+];
+
+// 重み付き抽選。random は [0, 1) を返す関数を想定するが、
+// 1が返っても最後の候補に落ちるようにする。
+function pickWeighted<T extends { weight: number }>(table: T[], random: () => number): T {
+  const total = table.reduce((sum, entry) => sum + entry.weight, 0);
+  let rest = random() * total;
+  for (const entry of table) {
+    rest -= entry.weight;
+    if (rest < 0) return entry;
+  }
+  return table[table.length - 1];
+}
+
+// おみくじを1回引く。乱数・ID・日時は引数で渡してテスト可能にする。
+// 乱数の消費順は 総合運勢 → メッセージ → 項目別運勢（項目順）。
+export function drawOmikuji(random: () => number, id: string, drawnAt: number): OmikujiResult {
+  const { grade, messages } = pickWeighted(GRADE_TABLE, random);
+  const message = messages[Math.min(Math.floor(random() * messages.length), messages.length - 1)];
+  const categories = CATEGORY_LABELS.map((label) => ({
+    label,
+    level: pickWeighted(LEVEL_TABLE, random).level,
+  }));
+  return { id, drawnAt, grade, message, categories };
+}
+
+// 履歴の先頭に結果を追加し、上限を超えた分は古いものから捨てる。
+export function addToHistory(history: OmikujiResult[], result: OmikujiResult): OmikujiResult[] {
+  return [result, ...history].slice(0, MAX_HISTORY);
+}
+
+// 引いた日時を YYYY/MM/DD HH:mm 形式にする。
+export function formatDrawnAt(drawnAt: number): string {
+  const date = new Date(drawnAt);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return (
+    `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())}` +
+    ` ${pad(date.getHours())}:${pad(date.getMinutes())}`
+  );
+}
