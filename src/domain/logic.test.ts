@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { addToHistory, drawOmikuji, formatDrawnAt, MAX_HISTORY } from './logic';
-import type { OmikujiResult } from './types';
+import { addToHistory, countByGrade, drawOmikuji, formatDrawnAt, MAX_HISTORY } from './logic';
+import type { FortuneGrade, OmikujiResult } from './types';
 
 // 乱数列を順に返すスタブ。列を使い切ったら最後の値を返し続ける。
 function sequenceRandom(values: number[]): () => number {
@@ -81,5 +81,38 @@ describe('formatDrawnAt', () => {
   it('日時を YYYY/MM/DD HH:mm 形式にする', () => {
     const ts = new Date(2026, 11, 15, 9, 5).getTime();
     expect(formatDrawnAt(ts)).toBe('2026/12/15 09:05');
+  });
+});
+
+describe('countByGrade', () => {
+  const make = (grade: FortuneGrade): OmikujiResult => ({
+    id: grade,
+    drawnAt: 0,
+    grade,
+    message: 'm',
+    categories: [],
+  });
+
+  it('履歴が空なら全運勢が0回で、大吉から凶の順に並ぶ', () => {
+    expect(countByGrade([])).toEqual([
+      { grade: '大吉', count: 0 },
+      { grade: '中吉', count: 0 },
+      { grade: '小吉', count: 0 },
+      { grade: '吉', count: 0 },
+      { grade: '末吉', count: 0 },
+      { grade: '凶', count: 0 },
+    ]);
+  });
+
+  it('運勢ごとに回数を数える（0回のものも含む）', () => {
+    const history = [make('大吉'), make('吉'), make('大吉'), make('凶'), make('吉'), make('吉')];
+    expect(countByGrade(history)).toEqual([
+      { grade: '大吉', count: 2 },
+      { grade: '中吉', count: 0 },
+      { grade: '小吉', count: 0 },
+      { grade: '吉', count: 3 },
+      { grade: '末吉', count: 0 },
+      { grade: '凶', count: 1 },
+    ]);
   });
 });
