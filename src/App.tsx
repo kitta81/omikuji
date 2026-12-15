@@ -1,5 +1,6 @@
 import { Button, Container, Group, MantineProvider, Stack, Text, Title } from '@mantine/core';
 import { useEffect, useState } from 'react';
+import { GradeCounts } from './components/GradeCounts';
 import { HistoryList } from './components/HistoryList';
 import { ResultCard } from './components/ResultCard';
 import { addToHistory, drawOmikuji } from './domain/logic';
@@ -41,6 +42,12 @@ export default function App() {
             <ResultCard result={latest} />
           ) : (
             <Text c="dimmed">まだ引いていません。上のボタンからどうぞ。</Text>
+          )}
+          {history.length > 0 && (
+            <Stack gap="sm">
+              <Title order={3}>運勢の集計</Title>
+              <GradeCounts history={history} />
+            </Stack>
           )}
           {past.length > 0 && (
             <Stack gap="sm">

@@ -55,4 +55,14 @@ describe('App', () => {
     expect(screen.queryByRole('heading', { name: 'これまでの履歴' })).not.toBeInTheDocument();
     expect(screen.getByText(/まだ引いていません/)).toBeInTheDocument();
   });
+
+  it('引いた後は運勢の集計が表示され、履歴が空のときは表示されない', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.queryByRole('heading', { name: '運勢の集計' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'おみくじを引く' }));
+    expect(screen.getByRole('heading', { name: '運勢の集計' })).toBeInTheDocument();
+    expect(screen.getByText('大吉 1回')).toBeInTheDocument();
+    expect(screen.getByText('凶 0回')).toBeInTheDocument();
+  });
 });

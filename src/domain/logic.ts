@@ -109,3 +109,12 @@ export function formatDrawnAt(drawnAt: number): string {
     ` ${pad(date.getHours())}:${pad(date.getMinutes())}`
   );
 }
+
+// 履歴全体（直近の結果を含む）を総合運勢ごとに集計する。
+// 0回の運勢も含め、大吉から凶の順に返す。
+export function countByGrade(history: OmikujiResult[]): { grade: FortuneGrade; count: number }[] {
+  return GRADE_TABLE.map(({ grade }) => ({
+    grade,
+    count: history.filter((result) => result.grade === grade).length,
+  }));
+}
