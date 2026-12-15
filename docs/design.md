@@ -9,15 +9,16 @@
 - 保存するのは引いた結果の履歴のみで、localStorage に置く。外部サービスとの通信は行わない
 - PWA対応（vite-plugin-pwa、自動更新）
 
-| ファイル                         | 主な公開物                                         | 役割                                                         |
-| -------------------------------- | -------------------------------------------------- | ------------------------------------------------------------ |
-| `src/domain/types.ts`            | `OmikujiResult` / `FortuneGrade` / `CategoryLevel` | データの形の定義                                             |
-| `src/domain/logic.ts`            | `drawOmikuji` / `addToHistory` / `formatDrawnAt`   | 抽選・履歴追加・日時整形。すべて純粋関数で、乱数は引数で渡す |
-| `src/domain/storage.ts`          | `loadHistory` / `saveHistory` / `parseHistory`     | localStorage への保存・読み込みと、壊れたデータの防御        |
-| `src/components/ResultCard.tsx`  | `ResultCard`                                       | 直近の結果の表示（運勢・メッセージ・項目別運勢）             |
-| `src/components/HistoryList.tsx` | `HistoryList`                                      | 履歴一覧の表示                                               |
-| `src/App.tsx`                    | `App` コンポーネント                               | 組み立て専用。履歴の状態、抽選の実行、保存の同期             |
-| `src/main.tsx`                   | —                                                  | エントリポイント                                             |
+| ファイル                         | 主な公開物                                                        | 役割                                                                     |
+| -------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `src/domain/types.ts`            | `OmikujiResult` / `FortuneGrade` / `CategoryLevel`                | データの形の定義                                                         |
+| `src/domain/logic.ts`            | `drawOmikuji` / `addToHistory` / `countByGrade` / `formatDrawnAt` | 抽選・履歴追加・運勢別集計・日時整形。すべて純粋関数で、乱数は引数で渡す |
+| `src/domain/storage.ts`          | `loadHistory` / `saveHistory` / `parseHistory`                    | localStorage への保存・読み込みと、壊れたデータの防御                    |
+| `src/components/ResultCard.tsx`  | `ResultCard`                                                      | 直近の結果の表示（運勢・メッセージ・項目別運勢）                         |
+| `src/components/HistoryList.tsx` | `HistoryList`                                                     | 履歴一覧の表示                                                           |
+| `src/components/GradeCounts.tsx` | `GradeCounts`                                                     | 履歴全体の運勢別集計の表示                                               |
+| `src/App.tsx`                    | `App` コンポーネント                                              | 組み立て専用。履歴の状態、抽選の実行、保存の同期                         |
+| `src/main.tsx`                   | —                                                                 | エントリポイント                                                         |
 
 ## 2. 状態と更新
 
@@ -32,6 +33,7 @@
 - 乱数の消費順は 総合運勢 → メッセージ → 項目別運勢（項目順）で固定する
 - 重みテーブルとメッセージ候補は `src/domain/logic.ts` 内に持ち、仕様書の数値と一致させる
 - 履歴の上限は `MAX_HISTORY = 20` 件
+- 運勢別集計は `countByGrade` が履歴全体から導出する。保存データには持たず、0回の運勢も含めて大吉から凶の順に返す
 
 ## 4. 保存スキーマ
 
