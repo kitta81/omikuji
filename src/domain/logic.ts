@@ -118,3 +118,38 @@ export function countByGrade(history: OmikujiResult[]): { grade: FortuneGrade; c
     count: history.filter((result) => result.grade === grade).length,
   }));
 }
+
+// 直近7日間の運勢推移の1日分。grade が null の日は引いていない。
+export interface FortuneTrendDay {
+  label: string;
+  grade: FortuneGrade | null;
+}
+
+// 今日を含む直近7日間（6日前〜今日）を古い順に返す。
+// 日付の判定は端末のローカル日付で行う。同じ日に複数回引いた場合は、
+// その日の最新1件（drawnAt が最も新しいもの。同時刻の場合は履歴で
+// より新しい位置にあるもの）だけを使う。7日より前と未来の日付は対象外。
+// 履歴が空・7日未満でも常に7日分を返し、引いていない日は grade が null。
+export function recentFortuneTrend(history: OmikujiResult[], now: number): FortuneTrendDay[] {
+  // 日付キーはローカルの年月日文字列にする。深夜0時が存在しない・重複する
+  // 夏時間の移行日でも、setHours で丸める方式と違って日付がずれない。
+  const dateKey = (date: Date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+  const today = new Date(now);
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(today);
+    date.setDate(date.getDate() - (6 - index));
+    return date;
+  });
+  const latestByDay = new Map<string, OmikujiResult>();
+  for (const result of history) {
+    const key = dateKey(new Date(result.drawnAt));
+    const current = latestByDay.get(key);
+    if (!current || result.drawnAt > current.drawnAt) {
+      latestByDay.set(key, result);
+    }
+  }
+  return days.map((date) => ({
+    label: `${date.getMonth() + 1}/${date.getDate()}`,
+    grade: latestByDay.get(dateKey(date))?.grade ?? null,
+  }));
+}

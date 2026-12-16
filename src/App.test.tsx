@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
@@ -64,5 +64,55 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: '運勢の集計' })).toBeInTheDocument();
     expect(screen.getByText('大吉 1回')).toBeInTheDocument();
     expect(screen.getByText('凶 0回')).toBeInTheDocument();
+  });
+
+  it('履歴が空のときは直近7日間の運勢推移を表示しない', () => {
+    render(<App />);
+    expect(screen.queryByRole('heading', { name: '直近7日間の運勢' })).not.toBeInTheDocument();
+  });
+
+  it('直近7日間の推移は同日の最新1件を使い、引いていない日は未実施になる', () => {
+    const atDaysAgo = (daysAgo: number, hour: number) => {
+      const date = new Date();
+      date.setDate(date.getDate() - daysAgo);
+      date.setHours(hour, 0, 0, 0);
+      return date;
+    };
+    const label = (date: Date) => `${date.getMonth() + 1}/${date.getDate()}`;
+    const todayLatest = atDaysAgo(0, 15);
+    const todayEarly = atDaysAgo(0, 9);
+    const twoDaysAgo = atDaysAgo(2, 10);
+    const yesterday = atDaysAgo(1, 10);
+    const item = (id: string, date: Date, grade: string) => ({
+      id,
+      drawnAt: date.getTime(),
+      grade,
+      message: 'm',
+      categories: [],
+    });
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        items: [
+          item('today-latest', todayLatest, '大吉'),
+          item('today-early', todayEarly, '凶'),
+          item('two-days-ago', twoDaysAgo, '吉'),
+        ],
+      }),
+    );
+    render(<App />);
+    expect(screen.getByRole('heading', { name: '直近7日間の運勢' })).toBeInTheDocument();
+    const trend = screen.getByRole('list', { name: '直近7日間の運勢推移' });
+    const days = within(trend).getAllByRole('listitem');
+    expect(days).toHaveLength(7);
+    // 古い順なので、今日は末尾、昨日はその1つ前、2日前はさらに1つ前
+    expect(days[6].textContent).toContain(label(todayLatest));
+    expect(days[6].textContent).toContain('大吉');
+    expect(days[6].textContent).not.toContain('凶');
+    expect(days[5].textContent).toContain(label(yesterday));
+    expect(days[5].textContent).toContain('未実施');
+    expect(days[4].textContent).toContain(label(twoDaysAgo));
+    expect(days[4].textContent).toContain('吉');
   });
 });

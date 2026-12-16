@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { addToHistory, countByGrade, drawOmikuji, formatDrawnAt, MAX_HISTORY } from './logic';
+import {
+  addToHistory,
+  countByGrade,
+  drawOmikuji,
+  formatDrawnAt,
+  MAX_HISTORY,
+  recentFortuneTrend,
+} from './logic';
 import type { FortuneGrade, OmikujiResult } from './types';
 
 // 乱数列を順に返すスタブ。列を使い切ったら最後の値を返し続ける。
@@ -113,6 +120,77 @@ describe('countByGrade', () => {
       { grade: '吉', count: 3 },
       { grade: '末吉', count: 0 },
       { grade: '凶', count: 1 },
+    ]);
+  });
+});
+
+describe('recentFortuneTrend', () => {
+  const now = new Date(2026, 11, 17, 12, 0).getTime();
+  const make = (id: string, drawnAt: number, grade: FortuneGrade): OmikujiResult => ({
+    id,
+    drawnAt,
+    grade,
+    message: 'm',
+    categories: [],
+  });
+  const at = (day: number, hour = 10) => new Date(2026, 11, day, hour, 0).getTime();
+
+  it('履歴が空でも今日を含む直近7日分を古い順に返し、全て未実施になる', () => {
+    expect(recentFortuneTrend([], now)).toEqual([
+      { label: '12/11', grade: null },
+      { label: '12/12', grade: null },
+      { label: '12/13', grade: null },
+      { label: '12/14', grade: null },
+      { label: '12/15', grade: null },
+      { label: '12/16', grade: null },
+      { label: '12/17', grade: null },
+    ]);
+  });
+
+  it('同じ日に複数回引いた場合は、その日の最新1件だけを使う', () => {
+    const history = [
+      make('today-early', at(17, 9), '凶'),
+      make('today-latest', at(17, 15), '大吉'),
+      make('today-middle', at(17, 12), '吉'),
+    ];
+    const trend = recentFortuneTrend(history, now);
+    expect(trend[6]).toEqual({ label: '12/17', grade: '大吉' });
+    expect(trend.slice(0, 6).every((day) => day.grade === null)).toBe(true);
+  });
+
+  it('同時刻に引いた同日の結果は、履歴でより新しい位置にあるものを使う', () => {
+    const history = [make('newer', at(17, 10), '中吉'), make('older', at(17, 10), '凶')];
+    expect(recentFortuneTrend(history, now)[6].grade).toBe('中吉');
+  });
+
+  it('6日前は含み、7日前と未来の日付は対象外にする', () => {
+    const history = [
+      make('future', at(18), '大吉'),
+      make('today', at(17), '吉'),
+      make('six-days-ago', at(11), '小吉'),
+      make('seven-days-ago', at(10), '凶'),
+    ];
+    expect(recentFortuneTrend(history, now).map((day) => day.grade)).toEqual([
+      '小吉',
+      null,
+      null,
+      null,
+      null,
+      null,
+      '吉',
+    ]);
+  });
+
+  it('履歴が7日未満でも、引いた日だけに運勢が入る', () => {
+    const history = [make('today', at(17), '末吉'), make('two-days-ago', at(15), '中吉')];
+    expect(recentFortuneTrend(history, now).map((day) => day.grade)).toEqual([
+      null,
+      null,
+      null,
+      null,
+      '中吉',
+      null,
+      '末吉',
     ]);
   });
 });
