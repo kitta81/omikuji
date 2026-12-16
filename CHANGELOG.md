@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.3.0...omikuji-v0.4.0) (2026-12-16)
+
+
+### 新機能
+
+* 直近7日間の運勢推移表示を追加する ([#8](https://github.com/kitta81/omikuji/issues/8)) ([b4ec28d](https://github.com/kitta81/omikuji/commit/b4ec28df3086c14a362f1595eb4b6f40b1b3ee98))
+
 ## [0.3.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.2.0...omikuji-v0.3.0) (2026-12-15)
 
 
