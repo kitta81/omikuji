@@ -65,4 +65,51 @@ describe('App', () => {
     expect(screen.getByText('大吉 1回')).toBeInTheDocument();
     expect(screen.getByText('凶 0回')).toBeInTheDocument();
   });
+
+  it('履歴が空のときは直近7日間の運勢推移を表示しない', () => {
+    render(<App />);
+    expect(screen.queryByRole('heading', { name: '直近7日間の運勢' })).not.toBeInTheDocument();
+  });
+
+  it('直近7日間の推移は同日の最新1件を使い、引いていない日は未実施になる', () => {
+    const atDaysAgo = (daysAgo: number, hour: number) => {
+      const date = new Date();
+      date.setDate(date.getDate() - daysAgo);
+      date.setHours(hour, 0, 0, 0);
+      return date;
+    };
+    const label = (date: Date) => `${date.getMonth() + 1}/${date.getDate()}`;
+    const todayLatest = atDaysAgo(0, 15);
+    const todayEarly = atDaysAgo(0, 9);
+    const twoDaysAgo = atDaysAgo(2, 10);
+    const yesterday = atDaysAgo(1, 10);
+    const item = (id: string, date: Date, grade: string) => ({
+      id,
+      drawnAt: date.getTime(),
+      grade,
+      message: 'm',
+      categories: [],
+    });
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        items: [
+          item('today-latest', todayLatest, '大吉'),
+          item('today-early', todayEarly, '凶'),
+          item('two-days-ago', twoDaysAgo, '吉'),
+        ],
+      }),
+    );
+    render(<App />);
+    expect(screen.getByRole('heading', { name: '直近7日間の運勢' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('listitem', { name: `${label(todayLatest)} 大吉` }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('listitem', { name: `${label(twoDaysAgo)} 吉` })).toBeInTheDocument();
+    expect(
+      screen.getByRole('listitem', { name: `${label(yesterday)} 未実施` }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('listitem', { name: `${label(todayLatest)} 凶` })).not.toBeInTheDocument();
+  });
 });
