@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
@@ -103,15 +103,16 @@ describe('App', () => {
     );
     render(<App />);
     expect(screen.getByRole('heading', { name: '直近7日間の運勢' })).toBeInTheDocument();
-    expect(
-      screen.getByRole('listitem', { name: `${label(todayLatest)} 大吉` }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('listitem', { name: `${label(twoDaysAgo)} 吉` })).toBeInTheDocument();
-    expect(
-      screen.getByRole('listitem', { name: `${label(yesterday)} 未実施` }),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('listitem', { name: `${label(todayLatest)} 凶` }),
-    ).not.toBeInTheDocument();
+    const trend = screen.getByRole('list', { name: '直近7日間の運勢推移' });
+    const days = within(trend).getAllByRole('listitem');
+    expect(days).toHaveLength(7);
+    // 古い順なので、今日は末尾、昨日はその1つ前、2日前はさらに1つ前
+    expect(days[6].textContent).toContain(label(todayLatest));
+    expect(days[6].textContent).toContain('大吉');
+    expect(days[6].textContent).not.toContain('凶');
+    expect(days[5].textContent).toContain(label(yesterday));
+    expect(days[5].textContent).toContain('未実施');
+    expect(days[4].textContent).toContain(label(twoDaysAgo));
+    expect(days[4].textContent).toContain('吉');
   });
 });

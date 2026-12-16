@@ -1,4 +1,4 @@
-import { Badge, Group, Stack, Text } from '@mantine/core';
+import { Badge, Group, Stack, Text, VisuallyHidden } from '@mantine/core';
 import { recentFortuneTrend } from '../domain/logic';
 import type { OmikujiResult } from '../domain/types';
 
@@ -25,7 +25,6 @@ export function FortuneTrend({ history, now }: Props) {
         <Stack
           key={day.label}
           component="li"
-          aria-label={`${day.label} ${day.grade ?? '未実施'}`}
           align="center"
           gap={4}
           style={{ flex: 1, minWidth: 0 }}
@@ -38,9 +37,12 @@ export function FortuneTrend({ history, now }: Props) {
               {day.grade}
             </Badge>
           ) : (
-            <Text size="sm" c="dimmed" aria-hidden="true">
-              —
-            </Text>
+            <>
+              <Text size="sm" c="dimmed" aria-hidden="true">
+                —
+              </Text>
+              <VisuallyHidden>未実施</VisuallyHidden>
+            </>
           )}
         </Stack>
       ))}
