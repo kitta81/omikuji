@@ -1,5 +1,6 @@
 import { Button, Container, Group, MantineProvider, Stack, Text, Title } from '@mantine/core';
 import { useEffect, useState } from 'react';
+import { FortuneTrend } from './components/FortuneTrend';
 import { GradeCounts } from './components/GradeCounts';
 import { HistoryList } from './components/HistoryList';
 import { ResultCard } from './components/ResultCard';
@@ -9,15 +10,18 @@ import type { OmikujiResult } from './domain/types';
 
 export default function App() {
   const [history, setHistory] = useState<OmikujiResult[]>(() => loadHistory());
+  // 推移の「今日」の基準。日をまたいで開きっぱなしでも、引いた時点で追いつく。
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     saveHistory(history);
   }, [history]);
 
   const handleDraw = () => {
-    const now = Date.now();
-    const id = `${now}-${Math.random().toString(36).slice(2)}`;
-    const result = drawOmikuji(Math.random, id, now);
+    const drawnAt = Date.now();
+    const id = `${drawnAt}-${Math.random().toString(36).slice(2)}`;
+    const result = drawOmikuji(Math.random, id, drawnAt);
+    setNow(drawnAt);
     setHistory((prev) => addToHistory(prev, result));
   };
 
@@ -42,6 +46,12 @@ export default function App() {
             <ResultCard result={latest} />
           ) : (
             <Text c="dimmed">まだ引いていません。上のボタンからどうぞ。</Text>
+          )}
+          {history.length > 0 && (
+            <Stack gap="sm">
+              <Title order={3}>直近7日間の運勢</Title>
+              <FortuneTrend history={history} now={now} />
+            </Stack>
           )}
           {history.length > 0 && (
             <Stack gap="sm">

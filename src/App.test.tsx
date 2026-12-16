@@ -110,6 +110,8 @@ describe('App', () => {
     expect(
       screen.getByRole('listitem', { name: `${label(yesterday)} 未実施` }),
     ).toBeInTheDocument();
-    expect(screen.queryByRole('listitem', { name: `${label(todayLatest)} 凶` })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('listitem', { name: `${label(todayLatest)} 凶` }),
+    ).not.toBeInTheDocument();
   });
 });
