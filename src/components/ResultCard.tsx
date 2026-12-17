@@ -32,6 +32,8 @@ export function ResultCard({ result }: Props) {
 
   const handleCopy = async () => {
     try {
+      // 非セキュアなコンテキスト等では Clipboard API 自体が無い
+      if (!navigator.clipboard) throw new Error('Clipboard API is not supported');
       await navigator.clipboard.writeText(formatResultForCopy(result));
       setCopyState({ result, ok: true });
     } catch {
@@ -59,7 +61,7 @@ export function ResultCard({ result }: Props) {
             </Group>
           ))}
         </SimpleGrid>
-        <Button variant="light" color="red" onClick={handleCopy}>
+        <Button variant="light" color="red" onClick={handleCopy} aria-live="polite">
           {copied === null ? '結果をコピー' : copied ? 'コピーしました' : 'コピーできませんでした'}
         </Button>
       </Stack>

@@ -123,6 +123,10 @@ describe('App', () => {
     render(<App />);
     expect(screen.queryByRole('button', { name: '結果をコピー' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'おみくじを引く' }));
+    expect(screen.getByRole('button', { name: '結果をコピー' })).toHaveAttribute(
+      'aria-live',
+      'polite',
+    );
     await user.click(screen.getByRole('button', { name: '結果をコピー' }));
     expect(writeText).toHaveBeenCalledTimes(1);
     expect(writeText.mock.calls[0][0]).toContain('運勢: 大吉');
@@ -136,6 +140,17 @@ describe('App', () => {
     const writeText = vi.fn().mockRejectedValue(new Error('denied'));
     const user = userEvent.setup();
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'おみくじを引く' }));
+    await user.click(screen.getByRole('button', { name: '結果をコピー' }));
+    expect(
+      await screen.findByRole('button', { name: 'コピーできませんでした' }),
+    ).toBeInTheDocument();
+  });
+
+  it('Clipboard APIが無い環境では失敗を表示する', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
     render(<App />);
     await user.click(screen.getByRole('button', { name: 'おみくじを引く' }));
     await user.click(screen.getByRole('button', { name: '結果をコピー' }));
