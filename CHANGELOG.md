@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.4.0...omikuji-v0.5.0) (2026-12-17)
+
+
+### 新機能
+
+* おみくじ結果をテキストでコピーできるようにする ([#15](https://github.com/kitta81/omikuji/issues/15)) ([f272f48](https://github.com/kitta81/omikuji/commit/f272f48a3e7869ed7a7c6d1a61b874d4c3a54e7c))
+
 ## [0.4.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.3.0...omikuji-v0.4.0) (2026-12-16)
 
 
