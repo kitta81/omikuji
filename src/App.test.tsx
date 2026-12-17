@@ -118,8 +118,8 @@ describe('App', () => {
 
   it('結果をコピーすると整形済みテキストがクリップボードへ入り、引き直すと表示が戻る', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     render(<App />);
     expect(screen.queryByRole('button', { name: '結果をコピー' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'おみくじを引く' }));
@@ -134,8 +134,8 @@ describe('App', () => {
 
   it('コピーに失敗したら失敗を表示する', async () => {
     const writeText = vi.fn().mockRejectedValue(new Error('denied'));
-    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     render(<App />);
     await user.click(screen.getByRole('button', { name: 'おみくじを引く' }));
     await user.click(screen.getByRole('button', { name: '結果をコピー' }));

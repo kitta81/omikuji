@@ -110,6 +110,17 @@ export function formatDrawnAt(drawnAt: number): string {
   );
 }
 
+// 結果を貼り付け用のテキストにする。引いた日時を明記し、
+// 過去の結果を今日の運勢と誤認させない。
+export function formatResultForCopy(result: OmikujiResult): string {
+  return [
+    `おみくじ（${formatDrawnAt(result.drawnAt)}）`,
+    `運勢: ${result.grade}`,
+    result.message,
+    ...result.categories.map((category) => `${category.label}: ${category.level}`),
+  ].join('\n');
+}
+
 // 履歴全体（直近の結果を含む）を総合運勢ごとに集計する。
 // 0回の運勢も含め、大吉から凶の順に返す。
 export function countByGrade(history: OmikujiResult[]): { grade: FortuneGrade; count: number }[] {

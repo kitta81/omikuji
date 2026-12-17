@@ -1,5 +1,6 @@
-import { Badge, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
-import { formatDrawnAt } from '../domain/logic';
+import { Badge, Button, Card, Group, SimpleGrid, Stack, Text, Title } from '@mantine/core';
+import { useState } from 'react';
+import { formatDrawnAt, formatResultForCopy } from '../domain/logic';
 import type { CategoryLevel, FortuneGrade, OmikujiResult } from '../domain/types';
 
 const GRADE_COLORS: Record<FortuneGrade, string> = {
@@ -25,6 +26,19 @@ interface Props {
 
 // 直近に引いたおみくじの結果カード。
 export function ResultCard({ result }: Props) {
+  // コピー結果の表示は、その結果をコピーしたときだけ出す（引き直すと自動的に戻る）
+  const [copyState, setCopyState] = useState<{ result: OmikujiResult; ok: boolean } | null>(null);
+  const copied = copyState?.result === result ? copyState.ok : null;
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(formatResultForCopy(result));
+      setCopyState({ result, ok: true });
+    } catch {
+      setCopyState({ result, ok: false });
+    }
+  };
+
   return (
     <Card withBorder padding="lg" radius="md">
       <Stack gap="md" align="center">
@@ -45,6 +59,9 @@ export function ResultCard({ result }: Props) {
             </Group>
           ))}
         </SimpleGrid>
+        <Button variant="light" color="red" onClick={handleCopy}>
+          {copied === null ? '結果をコピー' : copied ? 'コピーしました' : 'コピーできませんでした'}
+        </Button>
       </Stack>
     </Card>
   );
