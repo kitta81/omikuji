@@ -115,4 +115,47 @@ describe('App', () => {
     expect(days[4].textContent).toContain(label(twoDaysAgo));
     expect(days[4].textContent).toContain('吉');
   });
+
+  it('結果をコピーすると整形済みテキストがクリップボードへ入り、引き直すと表示が戻る', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    expect(screen.queryByRole('button', { name: '結果をコピー' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'おみくじを引く' }));
+    expect(screen.getByRole('button', { name: '結果をコピー' })).toHaveAttribute(
+      'aria-live',
+      'polite',
+    );
+    await user.click(screen.getByRole('button', { name: '結果をコピー' }));
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText.mock.calls[0][0]).toContain('運勢: 大吉');
+    expect(writeText.mock.calls[0][0]).toContain('仕事運: 絶好調');
+    expect(await screen.findByRole('button', { name: 'コピーしました' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'おみくじを引く' }));
+    expect(screen.getByRole('button', { name: '結果をコピー' })).toBeInTheDocument();
+  });
+
+  it('コピーに失敗したら失敗を表示する', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'おみくじを引く' }));
+    await user.click(screen.getByRole('button', { name: '結果をコピー' }));
+    expect(
+      await screen.findByRole('button', { name: 'コピーできませんでした' }),
+    ).toBeInTheDocument();
+  });
+
+  it('Clipboard APIが無い環境では失敗を表示する', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'おみくじを引く' }));
+    await user.click(screen.getByRole('button', { name: '結果をコピー' }));
+    expect(
+      await screen.findByRole('button', { name: 'コピーできませんでした' }),
+    ).toBeInTheDocument();
+  });
 });

@@ -4,6 +4,7 @@ import {
   countByGrade,
   drawOmikuji,
   formatDrawnAt,
+  formatResultForCopy,
   MAX_HISTORY,
   recentFortuneTrend,
 } from './logic';
@@ -192,5 +193,33 @@ describe('recentFortuneTrend', () => {
       null,
       '末吉',
     ]);
+  });
+});
+
+describe('formatResultForCopy', () => {
+  it('日時・運勢・メッセージ・項目別運勢を貼り付け用テキストにする', () => {
+    const result: OmikujiResult = {
+      id: 'id-1',
+      drawnAt: new Date(2026, 11, 18, 7, 5).getTime(),
+      grade: '大吉',
+      message: '追い風が吹いている。新しい一歩に最適な日',
+      categories: [
+        { label: '仕事運', level: '絶好調' },
+        { label: '金運', level: '好調' },
+        { label: '健康運', level: 'まずまず' },
+        { label: '恋愛運', level: 'やや注意' },
+      ],
+    };
+    expect(formatResultForCopy(result)).toBe(
+      [
+        'おみくじ（2026/12/18 07:05）',
+        '運勢: 大吉',
+        '追い風が吹いている。新しい一歩に最適な日',
+        '仕事運: 絶好調',
+        '金運: 好調',
+        '健康運: まずまず',
+        '恋愛運: やや注意',
+      ].join('\n'),
+    );
   });
 });

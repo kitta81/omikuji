@@ -9,17 +9,17 @@
 - 保存するのは引いた結果の履歴のみで、localStorage に置く。外部サービスとの通信は行わない
 - PWA対応（vite-plugin-pwa、自動更新）
 
-| ファイル                          | 主な公開物                                                                               | 役割                                                                                      |
-| --------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `src/domain/types.ts`             | `OmikujiResult` / `FortuneGrade` / `CategoryLevel`                                       | データの形の定義                                                                          |
-| `src/domain/logic.ts`             | `drawOmikuji` / `addToHistory` / `countByGrade` / `recentFortuneTrend` / `formatDrawnAt` | 抽選・履歴追加・運勢別集計・直近7日間の推移・日時整形。すべて純粋関数で、乱数は引数で渡す |
-| `src/domain/storage.ts`           | `loadHistory` / `saveHistory` / `parseHistory`                                           | localStorage への保存・読み込みと、壊れたデータの防御                                     |
-| `src/components/ResultCard.tsx`   | `ResultCard`                                                                             | 直近の結果の表示（運勢・メッセージ・項目別運勢）                                          |
-| `src/components/HistoryList.tsx`  | `HistoryList`                                                                            | 履歴一覧の表示                                                                            |
-| `src/components/GradeCounts.tsx`  | `GradeCounts`                                                                            | 履歴全体の運勢別集計の表示                                                                |
-| `src/components/FortuneTrend.tsx` | `FortuneTrend`                                                                           | 直近7日間の運勢推移の表示                                                                 |
-| `src/App.tsx`                     | `App` コンポーネント                                                                     | 組み立て専用。履歴の状態、抽選の実行、保存の同期                                          |
-| `src/main.tsx`                    | —                                                                                        | エントリポイント                                                                          |
+| ファイル                          | 主な公開物                                                                                                       | 役割                                                                                                            |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `src/domain/types.ts`             | `OmikujiResult` / `FortuneGrade` / `CategoryLevel`                                                               | データの形の定義                                                                                                |
+| `src/domain/logic.ts`             | `drawOmikuji` / `addToHistory` / `countByGrade` / `recentFortuneTrend` / `formatDrawnAt` / `formatResultForCopy` | 抽選・履歴追加・運勢別集計・直近7日間の推移・日時整形・コピー用テキスト整形。すべて純粋関数で、乱数は引数で渡す |
+| `src/domain/storage.ts`           | `loadHistory` / `saveHistory` / `parseHistory`                                                                   | localStorage への保存・読み込みと、壊れたデータの防御                                                           |
+| `src/components/ResultCard.tsx`   | `ResultCard`                                                                                                     | 直近の結果の表示（運勢・メッセージ・項目別運勢）と結果のコピー                                                  |
+| `src/components/HistoryList.tsx`  | `HistoryList`                                                                                                    | 履歴一覧の表示                                                                                                  |
+| `src/components/GradeCounts.tsx`  | `GradeCounts`                                                                                                    | 履歴全体の運勢別集計の表示                                                                                      |
+| `src/components/FortuneTrend.tsx` | `FortuneTrend`                                                                                                   | 直近7日間の運勢推移の表示                                                                                       |
+| `src/App.tsx`                     | `App` コンポーネント                                                                                             | 組み立て専用。履歴の状態、抽選の実行、保存の同期                                                                |
+| `src/main.tsx`                    | —                                                                                                                | エントリポイント                                                                                                |
 
 ## 2. 状態と更新
 
@@ -27,6 +27,7 @@
 - 「おみくじを引く」で `drawOmikuji(Math.random, id, Date.now())` を実行し、`addToHistory` で先頭に追加する
 - 履歴が変わるたびに localStorage へ保存する（`useEffect`）
 - 「履歴を消す」で履歴を空にする
+- 結果のコピーは `formatResultForCopy` で整形したテキストを `navigator.clipboard.writeText` で書き込む。コピー成否の表示はコピーした結果オブジェクトに紐付け、新しい結果では初期表示に戻る
 
 ## 3. 抽選の計算
 
