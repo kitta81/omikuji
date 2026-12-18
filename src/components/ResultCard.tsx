@@ -2,6 +2,7 @@ import { Badge, Button, Card, Group, SimpleGrid, Stack, Text, Title } from '@man
 import { useState } from 'react';
 import { formatDrawnAt, formatResultForCopy } from '../domain/logic';
 import type { CategoryLevel, FortuneGrade, OmikujiResult } from '../domain/types';
+import { DaikichiCelebration } from './DaikichiCelebration';
 
 const GRADE_COLORS: Record<FortuneGrade, string> = {
   大吉: 'red',
@@ -42,7 +43,7 @@ export function ResultCard({ result }: Props) {
   };
 
   return (
-    <Card withBorder padding="lg" radius="md">
+    <Card withBorder padding="lg" radius="md" style={{ position: 'relative', overflow: 'hidden' }}>
       <Stack gap="md" align="center">
         <Text size="sm" c="dimmed">
           {formatDrawnAt(result.drawnAt)} の運勢
@@ -50,6 +51,7 @@ export function ResultCard({ result }: Props) {
         <Title order={2} c={GRADE_COLORS[result.grade]}>
           {result.grade}
         </Title>
+        {result.grade === '大吉' && <DaikichiCelebration key={result.id} />}
         <Text ta="center">{result.message}</Text>
         <SimpleGrid cols={2} spacing="sm" w="100%">
           {result.categories.map((category) => (
