@@ -35,9 +35,15 @@ const mockReducedMotion = (reduced: boolean) => {
 
 describe('ResultCard 大吉演出', () => {
   const originalMatchMedia = window.matchMedia;
+  const originalAnimate = Element.prototype.animate;
 
   afterEach(() => {
     window.matchMedia = originalMatchMedia;
+    if (originalAnimate) {
+      Element.prototype.animate = originalAnimate;
+    } else {
+      delete (Element.prototype as Partial<Element>).animate;
+    }
     vi.restoreAllMocks();
   });
 

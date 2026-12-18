@@ -28,8 +28,9 @@ export function DaikichiCelebration() {
 
   useEffect(() => {
     if (reducedMotion || !decorationRef.current) return undefined;
-    const animations = Array.from(decorationRef.current.children).flatMap((piece, index) =>
-      typeof piece.animate === 'function'
+    const animations = Array.from(decorationRef.current.children).flatMap((piece, index) => {
+      const config = PIECES[index];
+      return typeof piece.animate === 'function' && config
         ? [
             piece.animate(
               [
@@ -37,15 +38,15 @@ export function DaikichiCelebration() {
                 { transform: 'translateY(240px) rotate(540deg)', opacity: 0 },
               ],
               {
-                duration: PIECES[index].duration,
-                delay: PIECES[index].delay,
+                duration: config.duration,
+                delay: config.delay,
                 easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)',
                 fill: 'forwards',
               },
             ),
           ]
-        : [],
-    );
+        : [];
+    });
     return () => animations.forEach((animation) => animation.cancel());
   }, [reducedMotion]);
 
