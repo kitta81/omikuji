@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.5.0...omikuji-v0.6.0) (2026-12-18)
+
+
+### 新機能
+
+* 大吉のときだけ特別な演出を表示する ([#19](https://github.com/kitta81/omikuji/issues/19)) ([8d29cba](https://github.com/kitta81/omikuji/commit/8d29cbab788a8332fb4b295bfb88e132bea3a16b))
+
 ## [0.5.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.4.0...omikuji-v0.5.0) (2026-12-17)
 
 
