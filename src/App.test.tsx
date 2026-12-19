@@ -148,6 +148,57 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
+  it('履歴をコピーすると全件分のテキストがクリップボードへ入り、引き直すと表示が戻る', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    const draw = screen.getByRole('button', { name: 'おみくじを引く' });
+    await user.click(draw);
+    // 1件のときは履歴コピーは出ない（結果コピーで足りる）
+    expect(screen.queryByRole('button', { name: '履歴をコピー' })).not.toBeInTheDocument();
+    await user.click(draw);
+    const copyButton = screen.getByRole('button', { name: '履歴をコピー' });
+    expect(copyButton).toHaveAttribute('aria-live', 'polite');
+    await user.click(copyButton);
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const text = writeText.mock.calls[0][0] as string;
+    expect(text).toContain('おみくじ履歴（2件）');
+    expect(text.match(/運勢: 大吉/g)).toHaveLength(2);
+    expect(
+      await screen.findByRole('button', { name: '履歴をコピーしました' }),
+    ).toBeInTheDocument();
+    await user.click(draw);
+    expect(screen.getByRole('button', { name: '履歴をコピー' })).toBeInTheDocument();
+  });
+
+  it('履歴のコピーに失敗したら失敗を表示する', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    const draw = screen.getByRole('button', { name: 'おみくじを引く' });
+    await user.click(draw);
+    await user.click(draw);
+    await user.click(screen.getByRole('button', { name: '履歴をコピー' }));
+    expect(
+      await screen.findByRole('button', { name: '履歴をコピーできませんでした' }),
+    ).toBeInTheDocument();
+  });
+
+  it('Clipboard APIが無い環境では履歴コピーも失敗を表示する', async () => {
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    render(<App />);
+    const draw = screen.getByRole('button', { name: 'おみくじを引く' });
+    await user.click(draw);
+    await user.click(draw);
+    await user.click(screen.getByRole('button', { name: '履歴をコピー' }));
+    expect(
+      await screen.findByRole('button', { name: '履歴をコピーできませんでした' }),
+    ).toBeInTheDocument();
+  });
+
   it('Clipboard APIが無い環境では失敗を表示する', async () => {
     const user = userEvent.setup();
     Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });

@@ -4,6 +4,7 @@ import {
   countByGrade,
   drawOmikuji,
   formatDrawnAt,
+  formatHistoryForCopy,
   formatResultForCopy,
   MAX_HISTORY,
   recentFortuneTrend,
@@ -221,5 +222,41 @@ describe('formatResultForCopy', () => {
         '恋愛運: やや注意',
       ].join('\n'),
     );
+  });
+});
+
+describe('formatHistoryForCopy', () => {
+  const result = (id: string, drawnAt: number, grade: FortuneGrade): OmikujiResult => ({
+    id,
+    drawnAt,
+    grade,
+    message: `${grade}のメッセージ`,
+    categories: [{ label: '仕事運', level: '好調' }],
+  });
+
+  it('見出しと各結果を新しい順に空行区切りで並べる', () => {
+    const history = [
+      result('id-2', new Date(2026, 11, 19, 8, 0).getTime(), '吉'),
+      result('id-1', new Date(2026, 11, 18, 7, 5).getTime(), '大吉'),
+    ];
+    expect(formatHistoryForCopy(history)).toBe(
+      [
+        'おみくじ履歴（2件）',
+        '',
+        'おみくじ（2026/12/19 08:00）',
+        '運勢: 吉',
+        '吉のメッセージ',
+        '仕事運: 好調',
+        '',
+        'おみくじ（2026/12/18 07:05）',
+        '運勢: 大吉',
+        '大吉のメッセージ',
+        '仕事運: 好調',
+      ].join('\n'),
+    );
+  });
+
+  it('履歴が空なら見出しだけを返す', () => {
+    expect(formatHistoryForCopy([])).toBe('おみくじ履歴（0件）');
   });
 });

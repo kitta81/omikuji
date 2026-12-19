@@ -9,18 +9,19 @@
 - 保存するのは引いた結果の履歴のみで、localStorage に置く。外部サービスとの通信は行わない
 - PWA対応（vite-plugin-pwa、自動更新）
 
-| ファイル                                 | 主な公開物                                                                                                       | 役割                                                                                                            |
-| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `src/domain/types.ts`                    | `OmikujiResult` / `FortuneGrade` / `CategoryLevel`                                                               | データの形の定義                                                                                                |
-| `src/domain/logic.ts`                    | `drawOmikuji` / `addToHistory` / `countByGrade` / `recentFortuneTrend` / `formatDrawnAt` / `formatResultForCopy` | 抽選・履歴追加・運勢別集計・直近7日間の推移・日時整形・コピー用テキスト整形。すべて純粋関数で、乱数は引数で渡す |
-| `src/domain/storage.ts`                  | `loadHistory` / `saveHistory` / `parseHistory`                                                                   | localStorage への保存・読み込みと、壊れたデータの防御                                                           |
-| `src/components/ResultCard.tsx`          | `ResultCard`                                                                                                     | 直近の結果の表示（運勢・メッセージ・項目別運勢）と結果のコピー                                                  |
-| `src/components/DaikichiCelebration.tsx` | `DaikichiCelebration`                                                                                            | 大吉のときだけのお祝い表示と紙吹雪風の装飾（reduced-motion 時は静的表示）                                       |
-| `src/components/HistoryList.tsx`         | `HistoryList`                                                                                                    | 履歴一覧の表示                                                                                                  |
-| `src/components/GradeCounts.tsx`         | `GradeCounts`                                                                                                    | 履歴全体の運勢別集計の表示                                                                                      |
-| `src/components/FortuneTrend.tsx`        | `FortuneTrend`                                                                                                   | 直近7日間の運勢推移の表示                                                                                       |
-| `src/App.tsx`                            | `App` コンポーネント                                                                                             | 組み立て専用。履歴の状態、抽選の実行、保存の同期                                                                |
-| `src/main.tsx`                           | —                                                                                                                | エントリポイント                                                                                                |
+| ファイル                                 | 主な公開物                                                                                                                                | 役割                                                                                                                                 |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/domain/types.ts`                    | `OmikujiResult` / `FortuneGrade` / `CategoryLevel`                                                                                        | データの形の定義                                                                                                                     |
+| `src/domain/logic.ts`                    | `drawOmikuji` / `addToHistory` / `countByGrade` / `recentFortuneTrend` / `formatDrawnAt` / `formatResultForCopy` / `formatHistoryForCopy` | 抽選・履歴追加・運勢別集計・直近7日間の推移・日時整形・コピー用テキスト整形（直近1件と履歴全件）。すべて純粋関数で、乱数は引数で渡す |
+| `src/domain/storage.ts`                  | `loadHistory` / `saveHistory` / `parseHistory`                                                                                            | localStorage への保存・読み込みと、壊れたデータの防御                                                                                |
+| `src/components/ResultCard.tsx`          | `ResultCard`                                                                                                                              | 直近の結果の表示（運勢・メッセージ・項目別運勢）と結果のコピー                                                                       |
+| `src/components/DaikichiCelebration.tsx` | `DaikichiCelebration`                                                                                                                     | 大吉のときだけのお祝い表示と紙吹雪風の装飾（reduced-motion 時は静的表示）                                                            |
+| `src/components/HistoryList.tsx`         | `HistoryList`                                                                                                                             | 履歴一覧の表示                                                                                                                       |
+| `src/components/HistoryCopyButton.tsx`   | `HistoryCopyButton`                                                                                                                       | 履歴全件のまとめコピーボタン（成否表示は直近結果の id に紐付け）                                                                     |
+| `src/components/GradeCounts.tsx`         | `GradeCounts`                                                                                                                             | 履歴全体の運勢別集計の表示                                                                                                           |
+| `src/components/FortuneTrend.tsx`        | `FortuneTrend`                                                                                                                            | 直近7日間の運勢推移の表示                                                                                                            |
+| `src/App.tsx`                            | `App` コンポーネント                                                                                                                      | 組み立て専用。履歴の状態、抽選の実行、保存の同期                                                                                     |
+| `src/main.tsx`                           | —                                                                                                                                         | エントリポイント                                                                                                                     |
 
 ## 2. 状態と更新
 
@@ -29,6 +30,7 @@
 - 履歴が変わるたびに localStorage へ保存する（`useEffect`）
 - 「履歴を消す」で履歴を空にする
 - 結果のコピーは `formatResultForCopy` で整形したテキストを `navigator.clipboard.writeText` で書き込む。コピー成否の表示はコピーした結果オブジェクトに紐付け、新しい結果では初期表示に戻る
+- 履歴のまとめコピーは `HistoryCopyButton` が `formatHistoryForCopy`（見出し＋各結果を新しい順に空行区切り）で整形したテキストを書き込む。成否表示は直近結果の id に紐付け、引き直して直近結果が変わると初期表示に戻る。ボタンは履歴一覧が表示されるとき（2件以上）だけ出す
 - 大吉演出は `ResultCard` が直近の結果の運勢が大吉のときだけ `DaikichiCelebration` を描画する（結果IDを key にし、引き直すたびに再生する）。紙吹雪は自前CSSを持たず Web Animations API（`Element.animate`）で動かし、装飾要素は `aria-hidden` にする。`useReducedMotion`（`@mantine/hooks`）で `prefers-reduced-motion: reduce` を初回描画から判定し、その場合はアニメーションせず静的表示のみにする。演出の状態は保存データに持たず、履歴スキーマ（v1）は変えない
 
 ## 3. 抽選の計算
