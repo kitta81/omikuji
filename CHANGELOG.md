@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.6.0...omikuji-v0.7.0) (2026-12-19)
+
+
+### 新機能
+
+* 履歴をまとめてテキストでコピーできるようにする ([#24](https://github.com/kitta81/omikuji/issues/24)) ([1789c0e](https://github.com/kitta81/omikuji/commit/1789c0ecbb3281fd5863f5b16af40598f5af92c1))
+
 ## [0.6.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.5.0...omikuji-v0.6.0) (2026-12-18)
 
 
