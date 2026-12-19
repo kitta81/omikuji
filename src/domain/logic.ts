@@ -121,6 +121,15 @@ export function formatResultForCopy(result: OmikujiResult): string {
   ].join('\n');
 }
 
+// 履歴全体（直近の結果を含む全件）を貼り付け用のテキストにする。
+// 見出しに件数を明記し、各結果は formatResultForCopy の形式で
+// 新しい順（履歴の並び順）に空行区切りで並べる。空なら見出しだけ。
+export function formatHistoryForCopy(history: OmikujiResult[]): string {
+  const heading = `おみくじ履歴（${history.length}件）`;
+  if (history.length === 0) return heading;
+  return [heading, ...history.map((result) => formatResultForCopy(result))].join('\n\n');
+}
+
 // 履歴全体（直近の結果を含む）を総合運勢ごとに集計する。
 // 0回の運勢も含め、大吉から凶の順に返す。
 export function countByGrade(history: OmikujiResult[]): { grade: FortuneGrade; count: number }[] {

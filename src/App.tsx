@@ -2,6 +2,7 @@ import { Button, Container, Group, MantineProvider, Stack, Text, Title } from '@
 import { useEffect, useState } from 'react';
 import { FortuneTrend } from './components/FortuneTrend';
 import { GradeCounts } from './components/GradeCounts';
+import { HistoryCopyButton } from './components/HistoryCopyButton';
 import { HistoryList } from './components/HistoryList';
 import { ResultCard } from './components/ResultCard';
 import { addToHistory, drawOmikuji } from './domain/logic';
@@ -63,9 +64,12 @@ export default function App() {
             <Stack gap="sm">
               <Group justify="space-between" align="center">
                 <Title order={3}>これまでの履歴</Title>
-                <Button variant="subtle" color="gray" size="compact-sm" onClick={handleClear}>
-                  履歴を消す
-                </Button>
+                <Group gap="xs">
+                  <HistoryCopyButton history={history} />
+                  <Button variant="subtle" color="gray" size="compact-sm" onClick={handleClear}>
+                    履歴を消す
+                  </Button>
+                </Group>
               </Group>
               <HistoryList history={past} />
             </Stack>
