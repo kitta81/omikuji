@@ -62,8 +62,44 @@ describe('App', () => {
     expect(screen.queryByRole('heading', { name: '運勢の集計' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'おみくじを引く' }));
     expect(screen.getByRole('heading', { name: '運勢の集計' })).toBeInTheDocument();
-    expect(screen.getByText('大吉 1回')).toBeInTheDocument();
-    expect(screen.getByText('凶 0回')).toBeInTheDocument();
+    // 履歴全体の集計と今月の集計の両方に同じ内訳が出る
+    expect(screen.getAllByText('大吉 1回')).toHaveLength(2);
+    expect(screen.getAllByText('凶 0回')).toHaveLength(2);
+  });
+
+  it('今月の運勢集計は今月分だけを数え、履歴が空のときは表示しない', () => {
+    // 月をまたぐ瞬間に実行されてもずれないよう、システム時刻を固定する
+    vi.useFakeTimers();
+    const now = new Date(2026, 11, 17, 12, 0);
+    vi.setSystemTime(now);
+    try {
+      const { unmount } = render(<App />);
+      expect(screen.queryByRole('heading', { name: '今月の運勢集計' })).not.toBeInTheDocument();
+      unmount();
+      const lastMonth = new Date(now);
+      lastMonth.setMonth(lastMonth.getMonth() - 1);
+      const item = (id: string, date: Date, grade: string) => ({
+        id,
+        drawnAt: date.getTime(),
+        grade,
+        message: 'm',
+        categories: [],
+      });
+      localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify({
+          version: 1,
+          items: [item('this-month', now, '大吉'), item('last-month', lastMonth, '大吉')],
+        }),
+      );
+      render(<App />);
+      expect(screen.getByRole('heading', { name: '今月の運勢集計' })).toBeInTheDocument();
+      const monthly = screen.getByRole('list', { name: '今月の運勢集計一覧' });
+      expect(within(monthly).getByText('大吉 1回')).toBeInTheDocument();
+      expect(screen.getByText('合計 1回')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('履歴が空のときは直近7日間の運勢推移を表示しない', () => {
@@ -165,9 +201,7 @@ describe('App', () => {
     const text = writeText.mock.calls[0][0] as string;
     expect(text).toContain('おみくじ履歴（2件）');
     expect(text.match(/運勢: 大吉/g)).toHaveLength(2);
-    expect(
-      await screen.findByRole('button', { name: '履歴をコピーしました' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: '履歴をコピーしました' })).toBeInTheDocument();
     await user.click(draw);
     expect(screen.getByRole('button', { name: '履歴をコピー' })).toBeInTheDocument();
   });

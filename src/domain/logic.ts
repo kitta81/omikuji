@@ -139,6 +139,24 @@ export function countByGrade(history: OmikujiResult[]): { grade: FortuneGrade; c
   }));
 }
 
+// 今月の運勢集計。total は今月引いた合計回数、counts は運勢ごとの回数。
+export interface MonthlyGradeCounts {
+  total: number;
+  counts: { grade: FortuneGrade; count: number }[];
+}
+
+// 今月（now と同じローカル年月）に引いた履歴だけを総合運勢ごとに集計する。
+// 未来日時の履歴は含めない。0回の運勢も含め、大吉から凶の順に返す。
+export function countByGradeForMonth(history: OmikujiResult[], now: number): MonthlyGradeCounts {
+  const current = new Date(now);
+  const thisMonth = history.filter((result) => {
+    if (result.drawnAt > now) return false;
+    const drawn = new Date(result.drawnAt);
+    return drawn.getFullYear() === current.getFullYear() && drawn.getMonth() === current.getMonth();
+  });
+  return { total: thisMonth.length, counts: countByGrade(thisMonth) };
+}
+
 // 直近7日間の運勢推移の1日分。grade が null の日は引いていない。
 export interface FortuneTrendDay {
   label: string;
