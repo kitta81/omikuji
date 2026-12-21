@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.7.0...omikuji-v0.8.0) (2026-12-21)
+
+
+### 新機能
+
+* 今月の運勢集計を追加する ([#28](https://github.com/kitta81/omikuji/issues/28)) ([1a19318](https://github.com/kitta81/omikuji/commit/1a193186ddaf3b8c28318eaa5221eae438b924a4))
+
 ## [0.7.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.6.0...omikuji-v0.7.0) (2026-12-19)
 
 
