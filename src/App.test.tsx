@@ -194,9 +194,7 @@ describe('App', () => {
     const text = writeText.mock.calls[0][0] as string;
     expect(text).toContain('おみくじ履歴（2件）');
     expect(text.match(/運勢: 大吉/g)).toHaveLength(2);
-    expect(
-      await screen.findByRole('button', { name: '履歴をコピーしました' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: '履歴をコピーしました' })).toBeInTheDocument();
     await user.click(draw);
     expect(screen.getByRole('button', { name: '履歴をコピー' })).toBeInTheDocument();
   });

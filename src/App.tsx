@@ -4,6 +4,7 @@ import { FortuneTrend } from './components/FortuneTrend';
 import { GradeCounts } from './components/GradeCounts';
 import { HistoryCopyButton } from './components/HistoryCopyButton';
 import { HistoryList } from './components/HistoryList';
+import { MonthlyGradeCounts } from './components/MonthlyGradeCounts';
 import { ResultCard } from './components/ResultCard';
 import { addToHistory, drawOmikuji } from './domain/logic';
 import { loadHistory, saveHistory } from './domain/storage';
@@ -52,6 +53,12 @@ export default function App() {
             <Stack gap="sm">
               <Title order={3}>直近7日間の運勢</Title>
               <FortuneTrend history={history} now={now} />
+            </Stack>
+          )}
+          {history.length > 0 && (
+            <Stack gap="sm">
+              <Title order={3}>今月の運勢集計</Title>
+              <MonthlyGradeCounts history={history} now={now} />
             </Stack>
           )}
           {history.length > 0 && (
