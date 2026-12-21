@@ -62,8 +62,37 @@ describe('App', () => {
     expect(screen.queryByRole('heading', { name: '運勢の集計' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'おみくじを引く' }));
     expect(screen.getByRole('heading', { name: '運勢の集計' })).toBeInTheDocument();
-    expect(screen.getByText('大吉 1回')).toBeInTheDocument();
-    expect(screen.getByText('凶 0回')).toBeInTheDocument();
+    // 履歴全体の集計と今月の集計の両方に同じ内訳が出る
+    expect(screen.getAllByText('大吉 1回')).toHaveLength(2);
+    expect(screen.getAllByText('凶 0回')).toHaveLength(2);
+  });
+
+  it('今月の運勢集計は今月分だけを数え、履歴が空のときは表示しない', () => {
+    const { unmount } = render(<App />);
+    expect(screen.queryByRole('heading', { name: '今月の運勢集計' })).not.toBeInTheDocument();
+    unmount();
+    const now = new Date();
+    const lastMonth = new Date(now);
+    lastMonth.setMonth(lastMonth.getMonth() - 1);
+    const item = (id: string, date: Date, grade: string) => ({
+      id,
+      drawnAt: date.getTime(),
+      grade,
+      message: 'm',
+      categories: [],
+    });
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        items: [item('this-month', now, '大吉'), item('last-month', lastMonth, '大吉')],
+      }),
+    );
+    render(<App />);
+    expect(screen.getByRole('heading', { name: '今月の運勢集計' })).toBeInTheDocument();
+    const monthly = screen.getByRole('list', { name: '今月の運勢集計一覧' });
+    expect(within(monthly).getByText('大吉 1回')).toBeInTheDocument();
+    expect(screen.getByText('合計 1回')).toBeInTheDocument();
   });
 
   it('履歴が空のときは直近7日間の運勢推移を表示しない', () => {

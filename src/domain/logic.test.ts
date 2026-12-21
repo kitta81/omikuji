@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addToHistory,
   countByGrade,
+  countByGradeForMonth,
   drawOmikuji,
   formatDrawnAt,
   formatHistoryForCopy,
@@ -123,6 +124,50 @@ describe('countByGrade', () => {
       { grade: '末吉', count: 0 },
       { grade: '凶', count: 1 },
     ]);
+  });
+});
+
+describe('countByGradeForMonth', () => {
+  const now = new Date(2026, 11, 17, 12, 0).getTime();
+  const make = (id: string, drawnAt: number, grade: FortuneGrade): OmikujiResult => ({
+    id,
+    drawnAt,
+    grade,
+    message: 'm',
+    categories: [],
+  });
+
+  it('今月分だけを運勢ごとに集計し、合計も返す', () => {
+    const history = [
+      make('a', new Date(2026, 11, 1, 9, 0).getTime(), '大吉'),
+      make('b', new Date(2026, 11, 17, 11, 0).getTime(), '大吉'),
+      make('c', new Date(2026, 11, 10, 9, 0).getTime(), '凶'),
+      make('d', new Date(2026, 10, 30, 23, 59).getTime(), '大吉'),
+      make('e', new Date(2025, 11, 17, 9, 0).getTime(), '吉'),
+    ];
+    expect(countByGradeForMonth(history, now)).toEqual({
+      total: 3,
+      counts: [
+        { grade: '大吉', count: 2 },
+        { grade: '中吉', count: 0 },
+        { grade: '小吉', count: 0 },
+        { grade: '吉', count: 0 },
+        { grade: '末吉', count: 0 },
+        { grade: '凶', count: 1 },
+      ],
+    });
+  });
+
+  it('未来日時の履歴は今月の集計に入れない', () => {
+    const history = [make('future', new Date(2026, 11, 20, 9, 0).getTime(), '大吉')];
+    expect(countByGradeForMonth(history, now).total).toBe(0);
+  });
+
+  it('履歴が空なら合計0で全運勢が0回になる', () => {
+    const result = countByGradeForMonth([], now);
+    expect(result.total).toBe(0);
+    expect(result.counts.every(({ count }) => count === 0)).toBe(true);
+    expect(result.counts).toHaveLength(6);
   });
 });
 
