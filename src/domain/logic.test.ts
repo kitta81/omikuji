@@ -3,7 +3,6 @@ import {
   addToHistory,
   countByGrade,
   countByGradeForMonth,
-  countByGradeForYear,
   drawOmikuji,
   formatDrawnAt,
   formatHistoryForCopy,
@@ -307,45 +306,40 @@ describe('formatHistoryForCopy', () => {
   });
 });
 
-describe('countByGradeForYear', () => {
-  const now = new Date(2026, 11, 17, 12, 0).getTime();
-  const make = (id: string, drawnAt: number, grade: FortuneGrade): OmikujiResult => ({
-    id,
-    drawnAt,
+describe('daikichiStreak', () => {
+  const make = (grade: FortuneGrade): OmikujiResult => ({
+    id: grade,
+    drawnAt: 0,
     grade,
     message: 'm',
     categories: [],
   });
+  // 履歴は新しい順
+  const historyOf = (grades: FortuneGrade[]) => grades.map(make);
 
-  it('今年分だけを運勢ごとに集計し、合計も返す', () => {
-    const history = [
-      make('a', new Date(2026, 0, 1, 9, 0).getTime(), '大吉'),
-      make('b', new Date(2026, 11, 17, 11, 0).getTime(), '大吉'),
-      make('c', new Date(2026, 5, 10, 9, 0).getTime(), '凶'),
-      make('d', new Date(2025, 11, 31, 23, 59).getTime(), '大吉'),
-    ];
-    expect(countByGradeForYear(history, now)).toEqual({
-      total: 3,
-      counts: [
-        { grade: '大吉', count: 2 },
-        { grade: '中吉', count: 0 },
-        { grade: '小吉', count: 0 },
-        { grade: '吉', count: 0 },
-        { grade: '末吉', count: 0 },
-        { grade: '凶', count: 1 },
-      ],
+  it('直近から続く大吉の連続と最長記録を返す', () => {
+    expect(daikichiStreak(historyOf(['大吉', '大吉', '吉', '大吉', '大吉', '大吉']))).toEqual({
+      current: 2,
+      longest: 3,
     });
   });
 
-  it('未来日時の履歴は今年の集計に入れない', () => {
-    const history = [make('future', new Date(2026, 11, 20, 9, 0).getTime(), '大吉')];
-    expect(countByGradeForYear(history, now).total).toBe(0);
+  it('直近が大吉でなければ現在の連続は0で、最長記録は残る', () => {
+    expect(daikichiStreak(historyOf(['吉', '大吉', '大吉']))).toEqual({
+      current: 0,
+      longest: 2,
+    });
   });
 
-  it('履歴が空なら合計0で全運勢が0回になる', () => {
-    const result = countByGradeForYear([], now);
-    expect(result.total).toBe(0);
-    expect(result.counts.every(({ count }) => count === 0)).toBe(true);
-    expect(result.counts).toHaveLength(6);
+  it('大吉が一度もなければどちらも0になる', () => {
+    expect(daikichiStreak(historyOf(['吉', '凶']))).toEqual({ current: 0, longest: 0 });
+    expect(daikichiStreak([])).toEqual({ current: 0, longest: 0 });
+  });
+
+  it('全て大吉なら現在の連続と最長記録が一致する', () => {
+    expect(daikichiStreak(historyOf(['大吉', '大吉', '大吉']))).toEqual({
+      current: 3,
+      longest: 3,
+    });
   });
 });
