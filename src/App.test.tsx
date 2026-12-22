@@ -62,9 +62,9 @@ describe('App', () => {
     expect(screen.queryByRole('heading', { name: '運勢の集計' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'おみくじを引く' }));
     expect(screen.getByRole('heading', { name: '運勢の集計' })).toBeInTheDocument();
-    // 履歴全体の集計と今月の集計の両方に同じ内訳が出る
-    expect(screen.getAllByText('大吉 1回')).toHaveLength(2);
-    expect(screen.getAllByText('凶 0回')).toHaveLength(2);
+    // 履歴全体・今月・今年の集計の3つに同じ内訳が出る
+    expect(screen.getAllByText('大吉 1回')).toHaveLength(3);
+    expect(screen.getAllByText('凶 0回')).toHaveLength(3);
   });
 
   it('今月の運勢集計は今月分だけを数え、履歴が空のときは表示しない', () => {
@@ -242,5 +242,39 @@ describe('App', () => {
     expect(
       await screen.findByRole('button', { name: 'コピーできませんでした' }),
     ).toBeInTheDocument();
+  });
+  it('今年の運勢集計は今年分だけを数え、履歴が空のときは表示しない', () => {
+    vi.useFakeTimers();
+    const now = new Date(2026, 11, 17, 12, 0);
+    vi.setSystemTime(now);
+    try {
+      const { unmount } = render(<App />);
+      expect(screen.queryByRole('heading', { name: '今年の運勢集計' })).not.toBeInTheDocument();
+      unmount();
+      const item = (id: string, date: Date, grade: string) => ({
+        id,
+        drawnAt: date.getTime(),
+        grade,
+        message: 'm',
+        categories: [],
+      });
+      localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify({
+          version: 1,
+          items: [
+            item('this-year', new Date(2026, 0, 5, 9, 0), '大吉'),
+            item('last-year', new Date(2025, 11, 31, 9, 0), '大吉'),
+          ],
+        }),
+      );
+      render(<App />);
+      expect(screen.getByRole('heading', { name: '今年の運勢集計' })).toBeInTheDocument();
+      const yearly = screen.getByRole('list', { name: '今年の運勢集計一覧' });
+      expect(within(yearly).getByText('大吉 1回')).toBeInTheDocument();
+      expect(screen.getByText('今年の合計 1回')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
