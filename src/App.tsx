@@ -6,6 +6,7 @@ import { HistoryCopyButton } from './components/HistoryCopyButton';
 import { HistoryList } from './components/HistoryList';
 import { MonthlyGradeCounts } from './components/MonthlyGradeCounts';
 import { ResultCard } from './components/ResultCard';
+import { YearlyGradeCounts } from './components/YearlyGradeCounts';
 import { addToHistory, drawOmikuji } from './domain/logic';
 import { loadHistory, saveHistory } from './domain/storage';
 import type { OmikujiResult } from './domain/types';
@@ -59,6 +60,12 @@ export default function App() {
             <Stack gap="sm">
               <Title order={3}>今月の運勢集計</Title>
               <MonthlyGradeCounts history={history} now={now} />
+            </Stack>
+          )}
+          {history.length > 0 && (
+            <Stack gap="sm">
+              <Title order={3}>今年の運勢集計</Title>
+              <YearlyGradeCounts history={history} now={now} />
             </Stack>
           )}
           {history.length > 0 && (
