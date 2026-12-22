@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.8.0...omikuji-v0.9.0) (2026-12-22)
+
+
+### 新機能
+
+* 今年の運勢集計を表示する ([#31](https://github.com/kitta81/omikuji/issues/31)) ([ce1b93f](https://github.com/kitta81/omikuji/commit/ce1b93f855808cd470bea911969eee4cb88d9fa9))
+* 大吉の連続記録を表示する ([#34](https://github.com/kitta81/omikuji/issues/34)) ([43fbfbe](https://github.com/kitta81/omikuji/commit/43fbfbebbb975523b4d5ddff6127dc0e6007a67e))
+
 ## [0.8.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.7.0...omikuji-v0.8.0) (2026-12-21)
 
 
