@@ -277,4 +277,35 @@ describe('App', () => {
       vi.useRealTimers();
     }
   });
+  it('大吉の連続記録が表示され、履歴が空のときは表示しない', () => {
+    const item = (id: string, grade: string) => ({
+      id,
+      drawnAt: Date.now(),
+      grade,
+      message: 'm',
+      categories: [],
+    });
+    const { unmount } = render(<App />);
+    expect(screen.queryByRole('heading', { name: '大吉の連続記録' })).not.toBeInTheDocument();
+    unmount();
+    // 新しい順: 大吉・大吉・吉・大吉・大吉・大吉（現在2回連続・最長3回）
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        items: [
+          item('1', '大吉'),
+          item('2', '大吉'),
+          item('3', '吉'),
+          item('4', '大吉'),
+          item('5', '大吉'),
+          item('6', '大吉'),
+        ],
+      }),
+    );
+    render(<App />);
+    expect(screen.getByRole('heading', { name: '大吉の連続記録' })).toBeInTheDocument();
+    expect(screen.getByText('現在の連続大吉 2回')).toBeInTheDocument();
+    expect(screen.getByText('最長記録 3回')).toBeInTheDocument();
+  });
 });

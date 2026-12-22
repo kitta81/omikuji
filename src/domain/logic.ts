@@ -209,3 +209,26 @@ export function recentFortuneTrend(history: OmikujiResult[], now: number): Fortu
     grade: latestByDay.get(dateKey(date))?.grade ?? null,
   }));
 }
+
+// 大吉の連続記録。current は直近から遡った連続回数、longest は履歴内の最長連続回数。
+export interface DaikichiStreakRecord {
+  current: number;
+  longest: number;
+}
+
+// 履歴（新しい順）から大吉の連続記録を導出する。保存データには持たない。
+// 履歴は最大20件のため、記録もその範囲での判定になる。
+export function daikichiStreak(history: OmikujiResult[]): DaikichiStreakRecord {
+  let current = 0;
+  for (const result of history) {
+    if (result.grade !== '大吉') break;
+    current += 1;
+  }
+  let longest = 0;
+  let run = 0;
+  for (const result of history) {
+    run = result.grade === '大吉' ? run + 1 : 0;
+    longest = Math.max(longest, run);
+  }
+  return { current, longest };
+}

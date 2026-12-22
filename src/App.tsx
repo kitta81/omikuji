@@ -1,5 +1,6 @@
 import { Button, Container, Group, MantineProvider, Stack, Text, Title } from '@mantine/core';
 import { useEffect, useState } from 'react';
+import { DaikichiStreak } from './components/DaikichiStreak';
 import { FortuneTrend } from './components/FortuneTrend';
 import { GradeCounts } from './components/GradeCounts';
 import { HistoryCopyButton } from './components/HistoryCopyButton';
@@ -66,6 +67,12 @@ export default function App() {
             <Stack gap="sm">
               <Title order={3}>今年の運勢集計</Title>
               <YearlyGradeCounts history={history} now={now} />
+            </Stack>
+          )}
+          {history.length > 0 && (
+            <Stack gap="sm">
+              <Title order={3}>大吉の連続記録</Title>
+              <DaikichiStreak history={history} />
             </Stack>
           )}
           {history.length > 0 && (

@@ -4,6 +4,7 @@ import {
   countByGrade,
   countByGradeForMonth,
   countByGradeForYear,
+  daikichiStreak,
   drawOmikuji,
   formatDrawnAt,
   formatHistoryForCopy,
@@ -347,5 +348,43 @@ describe('countByGradeForYear', () => {
     expect(result.total).toBe(0);
     expect(result.counts.every(({ count }) => count === 0)).toBe(true);
     expect(result.counts).toHaveLength(6);
+  });
+});
+
+describe('daikichiStreak', () => {
+  const make = (grade: FortuneGrade): OmikujiResult => ({
+    id: grade,
+    drawnAt: 0,
+    grade,
+    message: 'm',
+    categories: [],
+  });
+  // 履歴は新しい順
+  const historyOf = (grades: FortuneGrade[]) => grades.map(make);
+
+  it('直近から続く大吉の連続と最長記録を返す', () => {
+    expect(daikichiStreak(historyOf(['大吉', '大吉', '吉', '大吉', '大吉', '大吉']))).toEqual({
+      current: 2,
+      longest: 3,
+    });
+  });
+
+  it('直近が大吉でなければ現在の連続は0で、最長記録は残る', () => {
+    expect(daikichiStreak(historyOf(['吉', '大吉', '大吉']))).toEqual({
+      current: 0,
+      longest: 2,
+    });
+  });
+
+  it('大吉が一度もなければどちらも0になる', () => {
+    expect(daikichiStreak(historyOf(['吉', '凶']))).toEqual({ current: 0, longest: 0 });
+    expect(daikichiStreak([])).toEqual({ current: 0, longest: 0 });
+  });
+
+  it('全て大吉なら現在の連続と最長記録が一致する', () => {
+    expect(daikichiStreak(historyOf(['大吉', '大吉', '大吉']))).toEqual({
+      current: 3,
+      longest: 3,
+    });
   });
 });
