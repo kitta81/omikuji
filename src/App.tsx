@@ -6,6 +6,7 @@ import { GradeCounts } from './components/GradeCounts';
 import { GradeRates } from './components/GradeRates';
 import { HistoryCopyButton } from './components/HistoryCopyButton';
 import { HistoryList } from './components/HistoryList';
+import { LastDaikichi } from './components/LastDaikichi';
 import { MonthlyGradeCounts } from './components/MonthlyGradeCounts';
 import { ResultCard } from './components/ResultCard';
 import { YearlyGradeCounts } from './components/YearlyGradeCounts';
@@ -86,6 +87,12 @@ export default function App() {
             <Stack gap="sm">
               <Title order={3}>運勢別の出現率</Title>
               <GradeRates history={history} />
+            </Stack>
+          )}
+          {history.length > 0 && (
+            <Stack gap="sm">
+              <Title order={3}>最後の大吉</Title>
+              <LastDaikichi history={history} />
             </Stack>
           )}
           {past.length > 0 && (

@@ -251,3 +251,23 @@ export function gradeRates(history: OmikujiResult[]): GradeRate[] {
     rate: total === 0 ? 0 : Math.round((count / total) * 1000) / 10,
   }));
 }
+
+// 履歴の中で最後に大吉が出た日時（epochミリ秒）。大吉がなければ null。
+// 履歴の並びに依存せず、最も新しい大吉の drawnAt を返す。保存データには持たない。
+// 履歴は最大20件のため、判定もその範囲になる。
+export function lastDaikichiAt(history: OmikujiResult[]): number | null {
+  let latest: number | null = null;
+  for (const result of history) {
+    if (result.grade === '大吉' && (latest === null || result.drawnAt > latest)) {
+      latest = result.drawnAt;
+    }
+  }
+  return latest;
+}
+
+// 日時を YYYY/MM/DD 形式にする（日付だけの表示用）。
+export function formatDrawnDate(drawnAt: number): string {
+  const date = new Date(drawnAt);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())}`;
+}
