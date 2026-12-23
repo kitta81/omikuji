@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { DaikichiStreak } from './components/DaikichiStreak';
 import { FortuneTrend } from './components/FortuneTrend';
 import { GradeCounts } from './components/GradeCounts';
+import { GradeRates } from './components/GradeRates';
 import { HistoryCopyButton } from './components/HistoryCopyButton';
 import { HistoryList } from './components/HistoryList';
 import { MonthlyGradeCounts } from './components/MonthlyGradeCounts';
@@ -79,6 +80,12 @@ export default function App() {
             <Stack gap="sm">
               <Title order={3}>運勢の集計</Title>
               <GradeCounts history={history} />
+            </Stack>
+          )}
+          {history.length > 0 && (
+            <Stack gap="sm">
+              <Title order={3}>運勢別の出現率</Title>
+              <GradeRates history={history} />
             </Stack>
           )}
           {past.length > 0 && (
