@@ -232,3 +232,22 @@ export function daikichiStreak(history: OmikujiResult[]): DaikichiStreakRecord {
   }
   return { current, longest };
 }
+
+// 運勢別の出現率。rate は履歴総数に対する割合（%）で小数第1位に丸める。
+export interface GradeRate {
+  grade: FortuneGrade;
+  count: number;
+  rate: number;
+}
+
+// 履歴全体（直近の結果を含む）を対象に、運勢ごとの回数と出現率を返す。
+// 履歴が空なら全て0回・0.0%。0回の運勢も含め、大吉から凶の順に返す。
+// 丸めのため合計が100.0%にならないことがある。保存データには持たない。
+export function gradeRates(history: OmikujiResult[]): GradeRate[] {
+  const total = history.length;
+  return countByGrade(history).map(({ grade, count }) => ({
+    grade,
+    count,
+    rate: total === 0 ? 0 : Math.round((count / total) * 1000) / 10,
+  }));
+}

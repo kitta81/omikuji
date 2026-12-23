@@ -308,4 +308,30 @@ describe('App', () => {
     expect(screen.getByText('現在の連続大吉 2回')).toBeInTheDocument();
     expect(screen.getByText('最長記録 3回')).toBeInTheDocument();
   });
+
+  it('運勢別の出現率が表示され、履歴が空のときは表示しない', () => {
+    const item = (id: string, grade: string) => ({
+      id,
+      drawnAt: Date.now(),
+      grade,
+      message: 'm',
+      categories: [],
+    });
+    const { unmount } = render(<App />);
+    expect(screen.queryByRole('heading', { name: '運勢別の出現率' })).not.toBeInTheDocument();
+    unmount();
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        items: [item('1', '大吉'), item('2', '吉'), item('3', '吉'), item('4', '凶')],
+      }),
+    );
+    render(<App />);
+    expect(screen.getByRole('heading', { name: '運勢別の出現率' })).toBeInTheDocument();
+    const rates = screen.getByRole('list', { name: '運勢別の出現率一覧' });
+    expect(within(rates).getByText('大吉 1回（25.0%）')).toBeInTheDocument();
+    expect(within(rates).getByText('吉 2回（50.0%）')).toBeInTheDocument();
+    expect(within(rates).getByText('中吉 0回（0.0%）')).toBeInTheDocument();
+  });
 });
