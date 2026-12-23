@@ -9,6 +9,7 @@ import {
   formatDrawnAt,
   formatHistoryForCopy,
   formatResultForCopy,
+  gradeRates,
   MAX_HISTORY,
   recentFortuneTrend,
 } from './logic';
@@ -386,5 +387,38 @@ describe('daikichiStreak', () => {
       current: 3,
       longest: 3,
     });
+  });
+});
+
+describe('gradeRates', () => {
+  const make = (grade: FortuneGrade): OmikujiResult => ({
+    id: grade,
+    drawnAt: 0,
+    grade,
+    message: 'm',
+    categories: [],
+  });
+
+  it('履歴が空なら全運勢が0回・0.0%で、大吉から凶の順に並ぶ', () => {
+    expect(gradeRates([])).toEqual([
+      { grade: '大吉', count: 0, rate: 0 },
+      { grade: '中吉', count: 0, rate: 0 },
+      { grade: '小吉', count: 0, rate: 0 },
+      { grade: '吉', count: 0, rate: 0 },
+      { grade: '末吉', count: 0, rate: 0 },
+      { grade: '凶', count: 0, rate: 0 },
+    ]);
+  });
+
+  it('出現率を履歴総数に対する割合で小数第1位まで返す', () => {
+    const history = [make('大吉'), make('吉'), make('大吉'), make('凶'), make('吉'), make('吉')];
+    expect(gradeRates(history)).toEqual([
+      { grade: '大吉', count: 2, rate: 33.3 },
+      { grade: '中吉', count: 0, rate: 0 },
+      { grade: '小吉', count: 0, rate: 0 },
+      { grade: '吉', count: 3, rate: 50 },
+      { grade: '末吉', count: 0, rate: 0 },
+      { grade: '凶', count: 1, rate: 16.7 },
+    ]);
   });
 });
