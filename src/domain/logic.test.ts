@@ -10,6 +10,7 @@ import {
   formatHistoryForCopy,
   formatResultForCopy,
   gradeRates,
+  lastDaikichiAt,
   MAX_HISTORY,
   recentFortuneTrend,
 } from './logic';
@@ -420,5 +421,37 @@ describe('gradeRates', () => {
       { grade: '末吉', count: 0, rate: 0 },
       { grade: '凶', count: 1, rate: 16.7 },
     ]);
+  });
+});
+
+describe('lastDaikichiAt', () => {
+  const make = (id: string, drawnAt: number, grade: FortuneGrade): OmikujiResult => ({
+    id,
+    drawnAt,
+    grade,
+    message: 'm',
+    categories: [],
+  });
+
+  it('大吉が複数あるとき最新の日時を返す', () => {
+    const history = [
+      make('a', new Date(2026, 11, 20, 9, 0).getTime(), '吉'),
+      make('b', new Date(2026, 11, 18, 9, 0).getTime(), '大吉'),
+      make('c', new Date(2026, 11, 10, 9, 0).getTime(), '大吉'),
+    ];
+    expect(lastDaikichiAt(history)).toBe(new Date(2026, 11, 18, 9, 0).getTime());
+  });
+
+  it('履歴の並びによらず最も新しい大吉を選ぶ', () => {
+    const history = [
+      make('old', new Date(2026, 11, 10, 9, 0).getTime(), '大吉'),
+      make('new', new Date(2026, 11, 19, 9, 0).getTime(), '大吉'),
+    ];
+    expect(lastDaikichiAt(history)).toBe(new Date(2026, 11, 19, 9, 0).getTime());
+  });
+
+  it('大吉がない・履歴が空ならnullを返す', () => {
+    expect(lastDaikichiAt([make('a', 0, '吉')])).toBeNull();
+    expect(lastDaikichiAt([])).toBeNull();
   });
 });

@@ -334,4 +334,40 @@ describe('App', () => {
     expect(within(rates).getByText('吉 2回（50.0%）')).toBeInTheDocument();
     expect(within(rates).getByText('中吉 0回（0.0%）')).toBeInTheDocument();
   });
+
+  it('最後に大吉が出た日が表示され、履歴が空のときは表示しない', () => {
+    const item = (id: string, drawnAt: number, grade: string) => ({
+      id,
+      drawnAt,
+      grade,
+      message: 'm',
+      categories: [],
+    });
+    const { unmount } = render(<App />);
+    expect(screen.queryByRole('heading', { name: '最後の大吉' })).not.toBeInTheDocument();
+    unmount();
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        items: [
+          item('1', new Date(2026, 11, 20, 9, 0).getTime(), '吉'),
+          item('2', new Date(2026, 11, 18, 15, 30).getTime(), '大吉'),
+        ],
+      }),
+    );
+    const second = render(<App />);
+    expect(screen.getByRole('heading', { name: '最後の大吉' })).toBeInTheDocument();
+    expect(screen.getByText('最後の大吉: 2026/12/18')).toBeInTheDocument();
+    second.unmount();
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        items: [item('1', new Date(2026, 11, 20, 9, 0).getTime(), '吉')],
+      }),
+    );
+    render(<App />);
+    expect(screen.getByText('最後の大吉: まだ出ていません')).toBeInTheDocument();
+  });
 });
