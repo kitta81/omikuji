@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.10.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.9.0...omikuji-v0.10.0) (2026-12-23)
+
+
+### 新機能
+
+* 最後に大吉が出た日を表示する ([#38](https://github.com/kitta81/omikuji/issues/38)) ([8784222](https://github.com/kitta81/omikuji/commit/8784222b546e459309cf77b84694278e45da2df6))
+* 運勢別の出現率（%）を表示する ([#36](https://github.com/kitta81/omikuji/issues/36)) ([66540ed](https://github.com/kitta81/omikuji/commit/66540ed71d9c15ee380afcd7f32391c33f64a031))
+
 ## [0.9.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.8.0...omikuji-v0.9.0) (2026-12-22)
 
 
