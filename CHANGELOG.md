@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.11.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.10.0...omikuji-v0.11.0) (2026-12-24)
+
+
+### 新機能
+
+* 履歴の運勢別絞り込みを追加する ([#41](https://github.com/kitta81/omikuji/issues/41)) ([c07b645](https://github.com/kitta81/omikuji/commit/c07b6451b6fd54e2c8a3c0b0ad88d7f65ab9ef6e))
+* 直近30日間の大吉回数表示を追加する ([#44](https://github.com/kitta81/omikuji/issues/44)) ([b219878](https://github.com/kitta81/omikuji/commit/b219878a5eb8b494248c89f032a17556497fd549))
+
 ## [0.10.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.9.0...omikuji-v0.10.0) (2026-12-23)
 
 
