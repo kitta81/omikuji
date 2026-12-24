@@ -271,3 +271,16 @@ export function formatDrawnDate(drawnAt: number): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${date.getFullYear()}/${pad(date.getMonth() + 1)}/${pad(date.getDate())}`;
 }
+
+// 履歴を指定した運勢で絞り込む。grade が null（すべて）なら全件を返す。
+// 元の並び順（新しい順）は変えない。保存データには持たない。
+export function filterHistoryByGrade(
+  history: OmikujiResult[],
+  grade: FortuneGrade | null,
+): OmikujiResult[] {
+  if (grade === null) return history;
+  return history.filter((result) => result.grade === grade);
+}
+
+// 絞り込みボタンの運勢一覧（大吉から凶の順）。
+export const FORTUNE_GRADES: FortuneGrade[] = GRADE_TABLE.map(({ grade }) => grade);

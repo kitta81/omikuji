@@ -7,6 +7,7 @@ import {
   daikichiStreak,
   drawOmikuji,
   formatDrawnAt,
+  filterHistoryByGrade,
   formatHistoryForCopy,
   formatResultForCopy,
   gradeRates,
@@ -453,5 +454,30 @@ describe('lastDaikichiAt', () => {
   it('大吉がない・履歴が空ならnullを返す', () => {
     expect(lastDaikichiAt([make('a', 0, '吉')])).toBeNull();
     expect(lastDaikichiAt([])).toBeNull();
+  });
+});
+
+describe('filterHistoryByGrade（履歴の運勢別絞り込み）', () => {
+  const make = (id: string, grade: FortuneGrade): OmikujiResult => ({
+    id,
+    drawnAt: 0,
+    grade,
+    message: 'm',
+    categories: [],
+  });
+  const history = [make('1', '大吉'), make('2', '吉'), make('3', '大吉'), make('4', '凶')];
+
+  it('指定した運勢の履歴だけを元の並び順で返す', () => {
+    expect(filterHistoryByGrade(history, '大吉').map((r) => r.id)).toEqual(['1', '3']);
+    expect(filterHistoryByGrade(history, '凶').map((r) => r.id)).toEqual(['4']);
+  });
+
+  it('運勢が null（すべて）なら全件を返す', () => {
+    expect(filterHistoryByGrade(history, null)).toEqual(history);
+  });
+
+  it('該当がなければ空配列を返す', () => {
+    expect(filterHistoryByGrade(history, '中吉')).toEqual([]);
+    expect(filterHistoryByGrade([], '大吉')).toEqual([]);
   });
 });

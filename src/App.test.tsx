@@ -370,4 +370,52 @@ describe('App', () => {
     render(<App />);
     expect(screen.getByText('最後の大吉: まだ出ていません')).toBeInTheDocument();
   });
+  it('履歴一覧を運勢で絞り込める', async () => {
+    const user = userEvent.setup();
+    const item = (id: string, grade: string, message: string) => ({
+      id,
+      drawnAt: new Date(2026, 11, 20, 9, 0).getTime(),
+      grade,
+      message,
+      categories: [],
+    });
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        items: [
+          item('latest', '吉', '直近のメッセージ'),
+          item('a', '大吉', '大吉の過去メッセージ'),
+          item('b', '凶', '凶の過去メッセージ'),
+        ],
+      }),
+    );
+    render(<App />);
+    expect(screen.getByText('大吉の過去メッセージ')).toBeInTheDocument();
+    expect(screen.getByText('凶の過去メッセージ')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: '大吉' }));
+    expect(screen.getByRole('button', { name: '大吉' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('大吉の過去メッセージ')).toBeInTheDocument();
+    expect(screen.queryByText('凶の過去メッセージ')).not.toBeInTheDocument();
+
+    // 該当がない運勢では案内文を表示する
+    await user.click(screen.getByRole('button', { name: '中吉' }));
+    expect(screen.getByText('該当する履歴はありません')).toBeInTheDocument();
+    expect(screen.queryByText('大吉の過去メッセージ')).not.toBeInTheDocument();
+
+    // すべてに戻すと全件表示される
+    await user.click(screen.getByRole('button', { name: 'すべて' }));
+    expect(screen.getByRole('button', { name: 'すべて' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('大吉の過去メッセージ')).toBeInTheDocument();
+    expect(screen.getByText('凶の過去メッセージ')).toBeInTheDocument();
+
+    // 履歴を消すと絞り込みも「すべて」にリセットされる
+    await user.click(screen.getByRole('button', { name: '大吉' }));
+    await user.click(screen.getByRole('button', { name: '履歴を消す' }));
+    const draw = screen.getByRole('button', { name: 'おみくじを引く' });
+    await user.click(draw);
+    await user.click(draw);
+    expect(screen.getByRole('button', { name: 'すべて' })).toHaveAttribute('aria-pressed', 'true');
+  });
 });
