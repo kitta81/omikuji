@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addToHistory,
   countByGrade,
+  countDaikichiLast30Days,
   countByGradeForMonth,
   countByGradeForYear,
   daikichiStreak,
@@ -479,5 +480,42 @@ describe('filterHistoryByGrade（履歴の運勢別絞り込み）', () => {
   it('該当がなければ空配列を返す', () => {
     expect(filterHistoryByGrade(history, '中吉')).toEqual([]);
     expect(filterHistoryByGrade([], '大吉')).toEqual([]);
+  });
+});
+
+describe('countDaikichiLast30Days（直近30日間の大吉回数）', () => {
+  const now = new Date(2026, 11, 25, 12, 0).getTime();
+  const make = (id: string, drawnAt: number, grade: FortuneGrade): OmikujiResult => ({
+    id,
+    drawnAt,
+    grade,
+    message: 'm',
+    categories: [],
+  });
+  const daysAgo = (days: number, hour = 10) => {
+    const date = new Date(now);
+    date.setDate(date.getDate() - days);
+    date.setHours(hour, 0, 0, 0);
+    return date.getTime();
+  };
+
+  it('今日を含む直近30日間（29日前〜今日）の大吉だけを数える', () => {
+    const history = [
+      make('today', daysAgo(0), '大吉'),
+      make('29-days-ago', daysAgo(29), '大吉'),
+      make('30-days-ago', daysAgo(30), '大吉'),
+      make('recent-kichi', daysAgo(1), '吉'),
+    ];
+    expect(countDaikichiLast30Days(history, now)).toBe(2);
+  });
+
+  it('未来日時の大吉は数えない', () => {
+    const history = [make('future', daysAgo(-1), '大吉'), make('today', daysAgo(0), '大吉')];
+    expect(countDaikichiLast30Days(history, now)).toBe(1);
+  });
+
+  it('履歴が空・大吉がなければ0になる', () => {
+    expect(countDaikichiLast30Days([], now)).toBe(0);
+    expect(countDaikichiLast30Days([make('a', daysAgo(0), '凶')], now)).toBe(0);
   });
 });
