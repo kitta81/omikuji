@@ -409,5 +409,13 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'すべて' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByText('大吉の過去メッセージ')).toBeInTheDocument();
     expect(screen.getByText('凶の過去メッセージ')).toBeInTheDocument();
+
+    // 履歴を消すと絞り込みも「すべて」にリセットされる
+    await user.click(screen.getByRole('button', { name: '大吉' }));
+    await user.click(screen.getByRole('button', { name: '履歴を消す' }));
+    const draw = screen.getByRole('button', { name: 'おみくじを引く' });
+    await user.click(draw);
+    await user.click(draw);
+    expect(screen.getByRole('button', { name: 'すべて' })).toHaveAttribute('aria-pressed', 'true');
   });
 });

@@ -34,7 +34,7 @@
 - 「おみくじを引く」で `drawOmikuji(Math.random, id, Date.now())` を実行し、`addToHistory` で先頭に追加する
 - 履歴が変わるたびに localStorage へ保存する（`useEffect`）
 - 「履歴を消す」で履歴を空にする
-- 履歴一覧の運勢別絞り込みは `App` の state（`gradeFilter`、null は「すべて」）で持ち、保存しない。表示は `filterHistoryByGrade(past, gradeFilter)` で導出し、直近の結果カード・各種集計には適用しない。該当なしのときは案内文を表示する
+- 履歴一覧の運勢別絞り込みは `App` の state（`gradeFilter`、null は「すべて」）で持ち、保存しない。表示は `filterHistoryByGrade(past, gradeFilter)` で導出し、直近の結果カード・各種集計には適用しない。該当なしのときは案内文を表示する。履歴を消すと絞り込みも null に戻す
 - 結果のコピーは `formatResultForCopy` で整形したテキストを `navigator.clipboard.writeText` で書き込む。コピー成否の表示はコピーした結果オブジェクトに紐付け、新しい結果では初期表示に戻る
 - 履歴のまとめコピーは `HistoryCopyButton` が `formatHistoryForCopy`（見出し＋各結果を新しい順に空行区切り）で整形したテキストを書き込む。成否表示は直近結果の id に紐付け、引き直して直近結果が変わると初期表示に戻る。ボタンは履歴一覧が表示されるとき（2件以上）だけ出す
 - 大吉演出は `ResultCard` が直近の結果の運勢が大吉のときだけ `DaikichiCelebration` を描画する（結果IDを key にし、引き直すたびに再生する）。紙吹雪は自前CSSを持たず Web Animations API（`Element.animate`）で動かし、装飾要素は `aria-hidden` にする。`useReducedMotion`（`@mantine/hooks`）で `prefers-reduced-motion: reduce` を初回描画から判定し、その場合はアニメーションせず静的表示のみにする。演出の状態は保存データに持たず、履歴スキーマ（v1）は変えない
