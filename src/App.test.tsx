@@ -418,4 +418,42 @@ describe('App', () => {
     await user.click(draw);
     expect(screen.getByRole('button', { name: 'すべて' })).toHaveAttribute('aria-pressed', 'true');
   });
+  it('直近30日間の大吉回数が表示され、履歴が空のときは表示しない', () => {
+    vi.useFakeTimers();
+    const now = new Date(2026, 11, 25, 12, 0);
+    vi.setSystemTime(now);
+    try {
+      const { unmount } = render(<App />);
+      expect(screen.queryByRole('heading', { name: '直近30日間の大吉' })).not.toBeInTheDocument();
+      unmount();
+      const daysAgo = (days: number) => {
+        const date = new Date(now);
+        date.setDate(date.getDate() - days);
+        return date;
+      };
+      const item = (id: string, date: Date, grade: string) => ({
+        id,
+        drawnAt: date.getTime(),
+        grade,
+        message: 'm',
+        categories: [],
+      });
+      localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify({
+          version: 1,
+          items: [
+            item('today', daysAgo(0), '大吉'),
+            item('29-days-ago', daysAgo(29), '大吉'),
+            item('30-days-ago', daysAgo(30), '大吉'),
+          ],
+        }),
+      );
+      render(<App />);
+      expect(screen.getByRole('heading', { name: '直近30日間の大吉' })).toBeInTheDocument();
+      expect(screen.getByText('直近30日間の大吉: 2回')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

@@ -284,3 +284,15 @@ export function filterHistoryByGrade(
 
 // 絞り込みボタンの運勢一覧（大吉から凶の順）。
 export const FORTUNE_GRADES: FortuneGrade[] = GRADE_TABLE.map(({ grade }) => grade);
+
+// 今日を含む直近30日間（29日前〜今日、ローカル日付）に引いた大吉の回数。
+// 30日以上前と未来日時の履歴は含めない。履歴は最大20件のため、その範囲での集計になる。
+export function countDaikichiLast30Days(history: OmikujiResult[], now: number): number {
+  const start = new Date(now);
+  start.setDate(start.getDate() - 29);
+  start.setHours(0, 0, 0, 0);
+  const startMs = start.getTime();
+  return history.filter(
+    (result) => result.grade === '大吉' && result.drawnAt >= startMs && result.drawnAt <= now,
+  ).length;
+}
