@@ -10,14 +10,16 @@ import { LastDaikichi } from './components/LastDaikichi';
 import { MonthlyGradeCounts } from './components/MonthlyGradeCounts';
 import { ResultCard } from './components/ResultCard';
 import { YearlyGradeCounts } from './components/YearlyGradeCounts';
-import { addToHistory, drawOmikuji } from './domain/logic';
+import { addToHistory, drawOmikuji, filterHistoryByGrade, FORTUNE_GRADES } from './domain/logic';
 import { loadHistory, saveHistory } from './domain/storage';
-import type { OmikujiResult } from './domain/types';
+import type { FortuneGrade, OmikujiResult } from './domain/types';
 
 export default function App() {
   const [history, setHistory] = useState<OmikujiResult[]>(() => loadHistory());
   // 推移の「今日」の基準。日をまたいで開きっぱなしでも、引いた時点で追いつく。
   const [now, setNow] = useState(() => Date.now());
+  // 履歴一覧の運勢別絞り込み。null は「すべて」。保存しない。
+  const [gradeFilter, setGradeFilter] = useState<FortuneGrade | null>(null);
 
   useEffect(() => {
     saveHistory(history);
@@ -36,6 +38,7 @@ export default function App() {
   };
 
   const [latest, ...past] = history;
+  const filteredPast = filterHistoryByGrade(past, gradeFilter);
 
   return (
     <MantineProvider defaultColorScheme="auto">
@@ -106,7 +109,32 @@ export default function App() {
                   </Button>
                 </Group>
               </Group>
-              <HistoryList history={past} />
+              <Group gap="xs" role="group" aria-label="履歴の運勢で絞り込み">
+                <Button
+                  size="compact-sm"
+                  variant={gradeFilter === null ? 'filled' : 'light'}
+                  aria-pressed={gradeFilter === null}
+                  onClick={() => setGradeFilter(null)}
+                >
+                  すべて
+                </Button>
+                {FORTUNE_GRADES.map((grade) => (
+                  <Button
+                    key={grade}
+                    size="compact-sm"
+                    variant={gradeFilter === grade ? 'filled' : 'light'}
+                    aria-pressed={gradeFilter === grade}
+                    onClick={() => setGradeFilter(grade)}
+                  >
+                    {grade}
+                  </Button>
+                ))}
+              </Group>
+              {filteredPast.length > 0 ? (
+                <HistoryList history={filteredPast} />
+              ) : (
+                <Text c="dimmed">該当する履歴はありません</Text>
+              )}
             </Stack>
           )}
         </Stack>
