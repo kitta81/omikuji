@@ -8,6 +8,7 @@ import { HistoryCopyButton } from './components/HistoryCopyButton';
 import { HistoryList } from './components/HistoryList';
 import { LastDaikichi } from './components/LastDaikichi';
 import { MonthlyGradeCounts } from './components/MonthlyGradeCounts';
+import { RecentDaikichiCount } from './components/RecentDaikichiCount';
 import { ResultCard } from './components/ResultCard';
 import { YearlyGradeCounts } from './components/YearlyGradeCounts';
 import { addToHistory, drawOmikuji, filterHistoryByGrade, FORTUNE_GRADES } from './domain/logic';
@@ -97,6 +98,12 @@ export default function App() {
             <Stack gap="sm">
               <Title order={3}>最後の大吉</Title>
               <LastDaikichi history={history} />
+            </Stack>
+          )}
+          {history.length > 0 && (
+            <Stack gap="sm">
+              <Title order={3}>直近30日間の大吉</Title>
+              <RecentDaikichiCount history={history} now={now} />
             </Stack>
           )}
           {past.length > 0 && (
