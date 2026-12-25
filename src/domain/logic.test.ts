@@ -9,6 +9,7 @@ import {
   drawOmikuji,
   formatDrawnAt,
   filterHistoryByGrade,
+  formatHistoryAsCsv,
   formatHistoryForCopy,
   formatResultForCopy,
   gradeRates,
@@ -549,5 +550,50 @@ describe('latestDrawnAtByGrade（運勢ごとの直近出現日）', () => {
   it('履歴が空なら全運勢がnullになる', () => {
     expect(latestDrawnAtByGrade([]).every((entry) => entry.drawnAt === null)).toBe(true);
     expect(latestDrawnAtByGrade([])).toHaveLength(6);
+  });
+});
+
+describe('formatHistoryAsCsv（履歴のCSVコピー）', () => {
+  const make = (overrides: Partial<OmikujiResult>): OmikujiResult => ({
+    id: 'x',
+    drawnAt: new Date(2026, 11, 20, 9, 5).getTime(),
+    grade: '大吉',
+    message: '良い日',
+    categories: [
+      { label: '仕事運', level: '絶好調' },
+      { label: '金運', level: '好調' },
+      { label: '健康運', level: 'まずまず' },
+      { label: '恋愛運', level: 'やや注意' },
+    ],
+    ...overrides,
+  });
+
+  it('ヘッダー行と履歴全件を新しい順にCSVにする', () => {
+    const history = [
+      make({ id: 'new' }),
+      make({ id: 'old', drawnAt: new Date(2026, 11, 19, 8, 0).getTime(), grade: '凶' }),
+    ];
+    expect(formatHistoryAsCsv(history)).toBe(
+      [
+        '日時,運勢,メッセージ,仕事運,金運,健康運,恋愛運',
+        '2026/12/20 09:05,大吉,良い日,絶好調,好調,まずまず,やや注意',
+        '2026/12/19 08:00,凶,良い日,絶好調,好調,まずまず,やや注意',
+      ].join('\n'),
+    );
+  });
+
+  it('カンマ・ダブルクォート・改行を含む値はクォートして二重化する', () => {
+    const history = [make({ message: 'a,b"c\nd' })];
+    expect(formatHistoryAsCsv(history).split('\n')[1]).toBe(
+      '2026/12/20 09:05,大吉,"a,b""c',
+    );
+    expect(formatHistoryAsCsv(history)).toContain('"a,b""c\nd"');
+  });
+
+  it('項目が欠けている場合は空セルにし、履歴が空ならヘッダーだけを返す', () => {
+    expect(formatHistoryAsCsv([make({ categories: [] })]).split('\n')[1]).toBe(
+      '2026/12/20 09:05,大吉,良い日,,,,',
+    );
+    expect(formatHistoryAsCsv([])).toBe('日時,運勢,メッセージ,仕事運,金運,健康運,恋愛運');
   });
 });

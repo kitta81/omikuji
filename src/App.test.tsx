@@ -485,4 +485,42 @@ describe('App', () => {
     expect(within(list).getByText('吉 2026/12/20')).toBeInTheDocument();
     expect(within(list).getByText('凶 まだ出ていません')).toBeInTheDocument();
   });
+  it('履歴をCSVコピーするとCSVがクリップボードへ入り、引き直すと表示が戻る', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    const draw = screen.getByRole('button', { name: 'おみくじを引く' });
+    await user.click(draw);
+    expect(screen.queryByRole('button', { name: '履歴をCSVコピー' })).not.toBeInTheDocument();
+    await user.click(draw);
+    const copyButton = screen.getByRole('button', { name: '履歴をCSVコピー' });
+    expect(copyButton).toHaveAttribute('aria-live', 'polite');
+    await user.click(copyButton);
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const csv = writeText.mock.calls[0][0] as string;
+    const lines = csv.split('\n');
+    expect(lines[0]).toBe('日時,運勢,メッセージ,仕事運,金運,健康運,恋愛運');
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toContain(',大吉,');
+    expect(
+      await screen.findByRole('button', { name: '履歴をCSVコピーしました' }),
+    ).toBeInTheDocument();
+    await user.click(draw);
+    expect(screen.getByRole('button', { name: '履歴をCSVコピー' })).toBeInTheDocument();
+  });
+
+  it('履歴のCSVコピーに失敗したら失敗を表示する', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'));
+    const user = userEvent.setup();
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    render(<App />);
+    const draw = screen.getByRole('button', { name: 'おみくじを引く' });
+    await user.click(draw);
+    await user.click(draw);
+    await user.click(screen.getByRole('button', { name: '履歴をCSVコピー' }));
+    expect(
+      await screen.findByRole('button', { name: '履歴をCSVコピーできませんでした' }),
+    ).toBeInTheDocument();
+  });
 });
