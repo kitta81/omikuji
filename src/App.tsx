@@ -7,6 +7,7 @@ import { GradeRates } from './components/GradeRates';
 import { HistoryCopyButton } from './components/HistoryCopyButton';
 import { HistoryList } from './components/HistoryList';
 import { LastDaikichi } from './components/LastDaikichi';
+import { LatestByGrade } from './components/LatestByGrade';
 import { MonthlyGradeCounts } from './components/MonthlyGradeCounts';
 import { RecentDaikichiCount } from './components/RecentDaikichiCount';
 import { ResultCard } from './components/ResultCard';
@@ -98,6 +99,12 @@ export default function App() {
             <Stack gap="sm">
               <Title order={3}>最後の大吉</Title>
               <LastDaikichi history={history} />
+            </Stack>
+          )}
+          {history.length > 0 && (
+            <Stack gap="sm">
+              <Title order={3}>運勢ごとの直近出現日</Title>
+              <LatestByGrade history={history} />
             </Stack>
           )}
           {history.length > 0 && (

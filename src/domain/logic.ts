@@ -296,3 +296,22 @@ export function countDaikichiLast30Days(history: OmikujiResult[], now: number): 
     (result) => result.grade === '大吉' && result.drawnAt >= startMs && result.drawnAt <= now,
   ).length;
 }
+
+// 運勢ごとの直近出現。drawnAt はその運勢が最後に出た日時（epochミリ秒）で、
+// まだ出ていなければ null。
+export interface LatestGradeDraw {
+  grade: FortuneGrade;
+  drawnAt: number | null;
+}
+
+// 履歴全体（直近の結果を含む）を対象に、運勢ごとの直近出現日時を返す。
+// 履歴の並びに依存せず最も新しい日時を使い、未出現の運勢も含め
+// 大吉から凶の順に返す。保存データには持たない。履歴は最大20件のため、
+// 判定もその範囲になる。
+export function latestDrawnAtByGrade(history: OmikujiResult[]): LatestGradeDraw[] {
+  return GRADE_TABLE.map(({ grade }) => {
+    const matches = history.filter((result) => result.grade === grade);
+    const drawnAt = matches.length > 0 ? Math.max(...matches.map((r) => r.drawnAt)) : null;
+    return { grade, drawnAt };
+  });
+}
