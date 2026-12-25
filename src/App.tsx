@@ -4,6 +4,7 @@ import { DaikichiStreak } from './components/DaikichiStreak';
 import { FortuneTrend } from './components/FortuneTrend';
 import { GradeCounts } from './components/GradeCounts';
 import { GradeRates } from './components/GradeRates';
+import { GradeScoreAverage } from './components/GradeScoreAverage';
 import { HistoryCopyButton } from './components/HistoryCopyButton';
 import { HistoryCsvCopyButton } from './components/HistoryCsvCopyButton';
 import { HistoryList } from './components/HistoryList';
@@ -94,6 +95,12 @@ export default function App() {
             <Stack gap="sm">
               <Title order={3}>運勢別の出現率</Title>
               <GradeRates history={history} />
+            </Stack>
+          )}
+          {history.length > 0 && (
+            <Stack gap="sm">
+              <Title order={3}>運勢スコアの平均</Title>
+              <GradeScoreAverage history={history} />
             </Stack>
           )}
           {history.length > 0 && (

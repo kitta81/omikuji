@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addToHistory,
+  averageGradeScore,
   countByGrade,
   countDaikichiLast30Days,
   countByGradeForMonth,
@@ -595,5 +596,27 @@ describe('formatHistoryAsCsv（履歴のCSVコピー）', () => {
       '2026/12/20 09:05,大吉,良い日,,,,',
     );
     expect(formatHistoryAsCsv([])).toBe('日時,運勢,メッセージ,仕事運,金運,健康運,恋愛運');
+  });
+});
+
+describe('averageGradeScore（運勢スコアの平均）', () => {
+  const make = (id: string, grade: FortuneGrade): OmikujiResult => ({
+    id,
+    drawnAt: 0,
+    grade,
+    message: 'm',
+    categories: [],
+  });
+
+  it('大吉6点〜凶1点の平均を小数第1位に丸めて返す', () => {
+    // 大吉6・吉3・凶1 → 10/3 = 3.333... → 3.3
+    expect(averageGradeScore([make('1', '大吉'), make('2', '吉'), make('3', '凶')])).toBe(3.3);
+    // 中吉5・小吉4 → 4.5
+    expect(averageGradeScore([make('1', '中吉'), make('2', '小吉')])).toBe(4.5);
+    expect(averageGradeScore([make('1', '末吉')])).toBe(2);
+  });
+
+  it('履歴が空ならnullを返す', () => {
+    expect(averageGradeScore([])).toBeNull();
   });
 });

@@ -339,3 +339,22 @@ export function formatHistoryAsCsv(history: OmikujiResult[]): string {
   ]);
   return [header, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\n');
 }
+
+// 運勢のスコア。大吉6点から凶1点まで、大吉から凶の順に1点ずつ下がる。
+const GRADE_SCORES: Record<FortuneGrade, number> = {
+  大吉: 6,
+  中吉: 5,
+  小吉: 4,
+  吉: 3,
+  末吉: 2,
+  凶: 1,
+};
+
+// 履歴全体（直近の結果を含む）の運勢スコア平均を小数第1位に丸めて返す。
+// 履歴が空なら null。保存データには持たない。履歴は最大20件のため、
+// 集計もその範囲になる。
+export function averageGradeScore(history: OmikujiResult[]): number | null {
+  if (history.length === 0) return null;
+  const total = history.reduce((sum, result) => sum + GRADE_SCORES[result.grade], 0);
+  return Math.round((total / history.length) * 10) / 10;
+}
