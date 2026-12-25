@@ -13,6 +13,7 @@ import {
   formatResultForCopy,
   gradeRates,
   lastDaikichiAt,
+  latestDrawnAtByGrade,
   MAX_HISTORY,
   recentFortuneTrend,
 } from './logic';
@@ -517,5 +518,36 @@ describe('countDaikichiLast30Days（直近30日間の大吉回数）', () => {
   it('履歴が空・大吉がなければ0になる', () => {
     expect(countDaikichiLast30Days([], now)).toBe(0);
     expect(countDaikichiLast30Days([make('a', daysAgo(0), '凶')], now)).toBe(0);
+  });
+});
+
+describe('latestDrawnAtByGrade（運勢ごとの直近出現日）', () => {
+  const make = (id: string, drawnAt: number, grade: FortuneGrade): OmikujiResult => ({
+    id,
+    drawnAt,
+    grade,
+    message: 'm',
+    categories: [],
+  });
+
+  it('大吉から凶の順に、各運勢の最も新しい日時を返す', () => {
+    const history = [
+      make('a', new Date(2026, 11, 10, 9, 0).getTime(), '大吉'),
+      make('b', new Date(2026, 11, 20, 9, 0).getTime(), '吉'),
+      make('c', new Date(2026, 11, 18, 9, 0).getTime(), '大吉'),
+    ];
+    expect(latestDrawnAtByGrade(history)).toEqual([
+      { grade: '大吉', drawnAt: new Date(2026, 11, 18, 9, 0).getTime() },
+      { grade: '中吉', drawnAt: null },
+      { grade: '小吉', drawnAt: null },
+      { grade: '吉', drawnAt: new Date(2026, 11, 20, 9, 0).getTime() },
+      { grade: '末吉', drawnAt: null },
+      { grade: '凶', drawnAt: null },
+    ]);
+  });
+
+  it('履歴が空なら全運勢がnullになる', () => {
+    expect(latestDrawnAtByGrade([]).every((entry) => entry.drawnAt === null)).toBe(true);
+    expect(latestDrawnAtByGrade([])).toHaveLength(6);
   });
 });

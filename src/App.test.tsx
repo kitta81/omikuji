@@ -456,4 +456,33 @@ describe('App', () => {
       vi.useRealTimers();
     }
   });
+  it('運勢ごとの直近出現日が表示され、履歴が空のときは表示しない', () => {
+    const item = (id: string, drawnAt: number, grade: string) => ({
+      id,
+      drawnAt,
+      grade,
+      message: 'm',
+      categories: [],
+    });
+    const { unmount } = render(<App />);
+    expect(screen.queryByRole('heading', { name: '運勢ごとの直近出現日' })).not.toBeInTheDocument();
+    unmount();
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        items: [
+          item('1', new Date(2026, 11, 20, 9, 0).getTime(), '吉'),
+          item('2', new Date(2026, 11, 18, 15, 30).getTime(), '大吉'),
+          item('3', new Date(2026, 11, 10, 9, 0).getTime(), '大吉'),
+        ],
+      }),
+    );
+    render(<App />);
+    expect(screen.getByRole('heading', { name: '運勢ごとの直近出現日' })).toBeInTheDocument();
+    const list = screen.getByRole('list', { name: '運勢ごとの直近出現日一覧' });
+    expect(within(list).getByText('大吉 2026/12/18')).toBeInTheDocument();
+    expect(within(list).getByText('吉 2026/12/20')).toBeInTheDocument();
+    expect(within(list).getByText('凶 まだ出ていません')).toBeInTheDocument();
+  });
 });
