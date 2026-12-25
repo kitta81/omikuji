@@ -523,4 +523,26 @@ describe('App', () => {
       await screen.findByRole('button', { name: '履歴をCSVコピーできませんでした' }),
     ).toBeInTheDocument();
   });
+  it('運勢スコアの平均が表示され、履歴が空のときは表示しない', () => {
+    const item = (id: string, grade: string) => ({
+      id,
+      drawnAt: new Date(2026, 11, 20, 9, 0).getTime(),
+      grade,
+      message: 'm',
+      categories: [],
+    });
+    const { unmount } = render(<App />);
+    expect(screen.queryByRole('heading', { name: '運勢スコアの平均' })).not.toBeInTheDocument();
+    unmount();
+    localStorage.setItem(
+      HISTORY_KEY,
+      JSON.stringify({
+        version: 1,
+        items: [item('1', '大吉'), item('2', '吉'), item('3', '凶')],
+      }),
+    );
+    render(<App />);
+    expect(screen.getByRole('heading', { name: '運勢スコアの平均' })).toBeInTheDocument();
+    expect(screen.getByText('運勢スコア平均: 3.3点（大吉6点〜凶1点）')).toBeInTheDocument();
+  });
 });
