@@ -315,3 +315,27 @@ export function latestDrawnAtByGrade(history: OmikujiResult[]): LatestGradeDraw[
     return { grade, drawnAt };
   });
 }
+
+// CSVの1セル分に整形する。カンマ・ダブルクォート・改行を含む値は
+// ダブルクォートで囲み、値中のダブルクォートは二重化する（RFC 4180）。
+function escapeCsvCell(value: string): string {
+  if (!/[",\r\n]/.test(value)) return value;
+  return `"${value.replace(/"/g, '""')}"`;
+}
+
+// 履歴全体（直近の結果を含む全件）をCSV形式のテキストにする。
+// ヘッダーは 日時,運勢,メッセージ,仕事運,金運,健康運,恋愛運 で、
+// 各行は新しい順（履歴の並び順）。項目が欠けている場合は空セルにする。
+// 履歴が空ならヘッダーだけを返す。
+export function formatHistoryAsCsv(history: OmikujiResult[]): string {
+  const header = ['日時', '運勢', 'メッセージ', ...CATEGORY_LABELS];
+  const rows = history.map((result) => [
+    formatDrawnAt(result.drawnAt),
+    result.grade,
+    result.message,
+    ...CATEGORY_LABELS.map(
+      (label) => result.categories.find((category) => category.label === label)?.level ?? '',
+    ),
+  ]);
+  return [header, ...rows].map((row) => row.map(escapeCsvCell).join(',')).join('\n');
+}

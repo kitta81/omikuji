@@ -5,6 +5,7 @@ import { FortuneTrend } from './components/FortuneTrend';
 import { GradeCounts } from './components/GradeCounts';
 import { GradeRates } from './components/GradeRates';
 import { HistoryCopyButton } from './components/HistoryCopyButton';
+import { HistoryCsvCopyButton } from './components/HistoryCsvCopyButton';
 import { HistoryList } from './components/HistoryList';
 import { LastDaikichi } from './components/LastDaikichi';
 import { LatestByGrade } from './components/LatestByGrade';
@@ -119,6 +120,7 @@ export default function App() {
                 <Title order={3}>これまでの履歴</Title>
                 <Group gap="xs">
                   <HistoryCopyButton history={history} />
+                  <HistoryCsvCopyButton history={history} />
                   <Button variant="subtle" color="gray" size="compact-sm" onClick={handleClear}>
                     履歴を消す
                   </Button>
