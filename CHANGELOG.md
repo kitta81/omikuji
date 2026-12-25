@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.12.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.11.0...omikuji-v0.12.0) (2026-12-25)
+
+
+### 新機能
+
+* 履歴のCSVコピーボタンを追加する ([#49](https://github.com/kitta81/omikuji/issues/49)) ([c29903a](https://github.com/kitta81/omikuji/commit/c29903ace9cc3ad231244790b82a0911745ca5df))
+* 運勢ごとの直近出現日一覧を表示する ([#46](https://github.com/kitta81/omikuji/issues/46)) ([8b3122e](https://github.com/kitta81/omikuji/commit/8b3122e89b8d0405545b237809c0f74e3ac69d0f))
+* 運勢スコアの平均を表示する ([#51](https://github.com/kitta81/omikuji/issues/51)) ([ef837af](https://github.com/kitta81/omikuji/commit/ef837afe1b565fdf0cd5d1bd52ce6054313b0280))
+
 ## [0.11.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.10.0...omikuji-v0.11.0) (2026-12-24)
 
 
