@@ -310,12 +310,8 @@ export interface LatestGradeDraw {
 // 判定もその範囲になる。
 export function latestDrawnAtByGrade(history: OmikujiResult[]): LatestGradeDraw[] {
   return GRADE_TABLE.map(({ grade }) => {
-    let latest: number | null = null;
-    for (const result of history) {
-      if (result.grade === grade && (latest === null || result.drawnAt > latest)) {
-        latest = result.drawnAt;
-      }
-    }
-    return { grade, drawnAt: latest };
+    const matches = history.filter((result) => result.grade === grade);
+    const drawnAt = matches.length > 0 ? Math.max(...matches.map((r) => r.drawnAt)) : null;
+    return { grade, drawnAt };
   });
 }
