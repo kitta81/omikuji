@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.13.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.12.0...omikuji-v0.13.0) (2026-12-26)
+
+
+### 新機能
+
+* 履歴の月別件数を表示する ([#56](https://github.com/kitta81/omikuji/issues/56)) ([9a6df17](https://github.com/kitta81/omikuji/commit/9a6df17d286dab8d6a31e4c7dd6efad6bb2251f9))
+* 連続で引いた日数を表示する ([#53](https://github.com/kitta81/omikuji/issues/53)) ([a8962b0](https://github.com/kitta81/omikuji/commit/a8962b0b49786090f4887acd090649b8945531e0))
+
 ## [0.12.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.11.0...omikuji-v0.12.0) (2026-12-25)
 
 
