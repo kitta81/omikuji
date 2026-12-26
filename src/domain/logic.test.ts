@@ -4,6 +4,7 @@ import {
   averageGradeScore,
   consecutiveDrawDays,
   countByGrade,
+  countHistoryByMonth,
   countDaikichiLast30Days,
   countByGradeForMonth,
   countByGradeForYear,
@@ -666,5 +667,42 @@ describe('consecutiveDrawDays（連続で引いた日数）', () => {
       make('3', new Date(2026, 11, 30, 9, 0).getTime()),
     ];
     expect(consecutiveDrawDays(history, jan1)).toBe(3);
+  });
+});
+
+describe('countHistoryByMonth（履歴の月別件数）', () => {
+  const now = new Date(2026, 11, 27, 12, 0).getTime();
+  const make = (id: string, drawnAt: number): OmikujiResult => ({
+    id,
+    drawnAt,
+    grade: '吉',
+    message: 'm',
+    categories: [],
+  });
+  const at = (year: number, month: number, day: number) =>
+    new Date(year, month - 1, day, 9, 0).getTime();
+
+  it('月ごとに件数を集計し、新しい月順に返す', () => {
+    const history = [
+      make('1', at(2026, 12, 20)),
+      make('2', at(2026, 12, 1)),
+      make('3', at(2026, 11, 15)),
+      make('4', at(2025, 12, 31)),
+    ];
+    expect(countHistoryByMonth(history, now)).toEqual([
+      { label: '2026/12', count: 2 },
+      { label: '2026/11', count: 1 },
+      { label: '2025/12', count: 1 },
+    ]);
+  });
+
+  it('未来日時の履歴は含めない', () => {
+    const history = [make('future', at(2027, 1, 1)), make('1', at(2026, 12, 27))];
+    expect(countHistoryByMonth(history, now)).toEqual([{ label: '2026/12', count: 1 }]);
+    expect(countHistoryByMonth([make('future', at(2027, 1, 1))], now)).toEqual([]);
+  });
+
+  it('履歴が空なら空配列を返す', () => {
+    expect(countHistoryByMonth([], now)).toEqual([]);
   });
 });
