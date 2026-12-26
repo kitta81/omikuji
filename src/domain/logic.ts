@@ -404,6 +404,6 @@ export function countHistoryByMonth(history: OmikujiResult[], now: number): Mont
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return [...counts.entries()]
-    .sort(([a], [b]) => (a < b ? 1 : -1))
+    .sort(([a], [b]) => b.localeCompare(a))
     .map(([label, count]) => ({ label, count }));
 }
