@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addToHistory,
   averageGradeScore,
+  consecutiveDrawDays,
   countByGrade,
   countDaikichiLast30Days,
   countByGradeForMonth,
@@ -618,5 +619,46 @@ describe('averageGradeScore（運勢スコアの平均）', () => {
 
   it('履歴が空ならnullを返す', () => {
     expect(averageGradeScore([])).toBeNull();
+  });
+});
+
+describe('consecutiveDrawDays（連続で引いた日数）', () => {
+  const now = new Date(2026, 11, 27, 12, 0).getTime();
+  const make = (id: string, drawnAt: number): OmikujiResult => ({
+    id,
+    drawnAt,
+    grade: '吉',
+    message: 'm',
+    categories: [],
+  });
+  const at = (day: number, hour = 9) => new Date(2026, 11, day, hour, 0).getTime();
+
+  it('今日から遡って連続した日数を数え、同日の複数回は1日とする', () => {
+    const history = [make('1', at(27, 10)), make('2', at(27, 8)), make('3', at(26)), make('4', at(25)), make('5', at(23))];
+    expect(consecutiveDrawDays(history, now)).toBe(3);
+  });
+
+  it('今日引いていなくても昨日までの連続を現在の連続とする', () => {
+    expect(consecutiveDrawDays([make('1', at(26)), make('2', at(25))], now)).toBe(2);
+  });
+
+  it('最後に引いたのが2日以上前なら0を返す', () => {
+    expect(consecutiveDrawDays([make('1', at(25)), make('2', at(24))], now)).toBe(0);
+    expect(consecutiveDrawDays([], now)).toBe(0);
+  });
+
+  it('未来日時の履歴は含めない', () => {
+    const history = [make('future', at(28)), make('1', at(27)), make('2', at(26))];
+    expect(consecutiveDrawDays(history, now)).toBe(2);
+  });
+
+  it('月をまたいでも連続として数える', () => {
+    const jan1 = new Date(2027, 0, 1, 12, 0).getTime();
+    const history = [
+      make('1', new Date(2027, 0, 1, 9, 0).getTime()),
+      make('2', new Date(2026, 11, 31, 9, 0).getTime()),
+      make('3', new Date(2026, 11, 30, 9, 0).getTime()),
+    ];
+    expect(consecutiveDrawDays(history, jan1)).toBe(3);
   });
 });
