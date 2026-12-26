@@ -385,3 +385,25 @@ export function consecutiveDrawDays(history: OmikujiResult[], now: number): numb
   }
   return days;
 }
+
+// 履歴の月別件数の1月分。label は YYYY/MM 形式。
+export interface MonthlyHistoryCount {
+  label: string;
+  count: number;
+}
+
+// 履歴を引いた月（ローカル年月）ごとに集計し、新しい月順に返す。
+// 履歴にない月は含めず、未来日時の履歴も含めない。
+// 保存データには持たない。履歴は最大20件のため、その範囲での集計になる。
+export function countHistoryByMonth(history: OmikujiResult[], now: number): MonthlyHistoryCount[] {
+  const counts = new Map<string, number>();
+  for (const result of history) {
+    if (result.drawnAt > now) continue;
+    const drawn = new Date(result.drawnAt);
+    const key = `${drawn.getFullYear()}/${String(drawn.getMonth() + 1).padStart(2, '0')}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .sort(([a], [b]) => b.localeCompare(a))
+    .map(([label, count]) => ({ label, count }));
+}

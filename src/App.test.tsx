@@ -571,4 +571,62 @@ describe('App', () => {
       vi.useRealTimers();
     }
   });
+
+  it('履歴の月別件数が表示され、履歴が空のときは表示しない', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 27, 12, 0));
+    try {
+      const { unmount } = render(<App />);
+      expect(screen.queryByRole('heading', { name: '履歴の月別件数' })).not.toBeInTheDocument();
+      unmount();
+      const item = (id: string, month: number, day: number) => ({
+        id,
+        drawnAt: new Date(2026, month - 1, day, 9, 0).getTime(),
+        grade: '吉',
+        message: 'm',
+        categories: [],
+      });
+      localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify({
+          version: 1,
+          items: [item('1', 12, 20), item('2', 12, 1), item('3', 11, 15)],
+        }),
+      );
+      render(<App />);
+      expect(screen.getByRole('heading', { name: '履歴の月別件数' })).toBeInTheDocument();
+      const monthly = screen.getByRole('list', { name: '履歴の月別件数一覧' });
+      expect(within(monthly).getByText('2026/12 2件')).toBeInTheDocument();
+      expect(within(monthly).getByText('2026/11 1件')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('履歴が未来日時だけのときは月別件数に表示できる履歴がないと出す', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 27, 12, 0));
+    try {
+      localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify({
+          version: 1,
+          items: [
+            {
+              id: 'future',
+              drawnAt: new Date(2027, 0, 1, 9, 0).getTime(),
+              grade: '吉',
+              message: 'm',
+              categories: [],
+            },
+          ],
+        }),
+      );
+      render(<App />);
+      expect(screen.getByRole('heading', { name: '履歴の月別件数' })).toBeInTheDocument();
+      expect(screen.getByText('表示できる履歴はありません')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
