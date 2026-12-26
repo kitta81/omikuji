@@ -372,6 +372,8 @@ export function consecutiveDrawDays(history: OmikujiResult[], now: number): numb
       .map((result) => dateKey(new Date(result.drawnAt))),
   );
   const cursor = new Date(now);
+  // 夏時間の移行日でも日付がずれないよう、正午を基準に1日ずつ遡る
+  cursor.setHours(12, 0, 0, 0);
   if (!drawnDays.has(dateKey(cursor))) {
     cursor.setDate(cursor.getDate() - 1);
     if (!drawnDays.has(dateKey(cursor))) return 0;
