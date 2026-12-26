@@ -602,4 +602,31 @@ describe('App', () => {
       vi.useRealTimers();
     }
   });
+
+  it('履歴が未来日時だけのときは月別件数に表示できる履歴がないと出す', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 27, 12, 0));
+    try {
+      localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify({
+          version: 1,
+          items: [
+            {
+              id: 'future',
+              drawnAt: new Date(2027, 0, 1, 9, 0).getTime(),
+              grade: '吉',
+              message: 'm',
+              categories: [],
+            },
+          ],
+        }),
+      );
+      render(<App />);
+      expect(screen.getByRole('heading', { name: '履歴の月別件数' })).toBeInTheDocument();
+      expect(screen.getByText('表示できる履歴はありません')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

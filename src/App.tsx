@@ -12,6 +12,7 @@ import { HistoryList } from './components/HistoryList';
 import { LastDaikichi } from './components/LastDaikichi';
 import { LatestByGrade } from './components/LatestByGrade';
 import { MonthlyGradeCounts } from './components/MonthlyGradeCounts';
+import { MonthlyHistoryCounts } from './components/MonthlyHistoryCounts';
 import { RecentDaikichiCount } from './components/RecentDaikichiCount';
 import { ResultCard } from './components/ResultCard';
 import { YearlyGradeCounts } from './components/YearlyGradeCounts';
@@ -78,6 +79,12 @@ export default function App() {
             <Stack gap="sm">
               <Title order={3}>今年の運勢集計</Title>
               <YearlyGradeCounts history={history} now={now} />
+            </Stack>
+          )}
+          {history.length > 0 && (
+            <Stack gap="sm">
+              <Title order={3}>履歴の月別件数</Title>
+              <MonthlyHistoryCounts history={history} now={now} />
             </Stack>
           )}
           {history.length > 0 && (
