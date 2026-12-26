@@ -358,3 +358,30 @@ export function averageGradeScore(history: OmikujiResult[]): number | null {
   const total = history.reduce((sum, result) => sum + GRADE_SCORES[result.grade], 0);
   return Math.round((total / history.length) * 10) / 10;
 }
+
+// 現在連続で引いている日数。今日引いていれば今日から、今日引いて
+// いなければ昨日から遡って、引いた日が連続する日数を数える。
+// 同じ日に複数回引いても1日とし、未来日時の履歴は含めない。
+// 最後に引いたのが2日以上前なら0。日付判定はローカル日付で、
+// 保存データには持たない。履歴は最大20件のため、その範囲での判定になる。
+export function consecutiveDrawDays(history: OmikujiResult[], now: number): number {
+  const dateKey = (date: Date) => `${date.getFullYear()}-${date.getMonth() + 1}-${date.getDate()}`;
+  const drawnDays = new Set(
+    history
+      .filter((result) => result.drawnAt <= now)
+      .map((result) => dateKey(new Date(result.drawnAt))),
+  );
+  const cursor = new Date(now);
+  // 夏時間の移行日でも日付がずれないよう、正午を基準に1日ずつ遡る
+  cursor.setHours(12, 0, 0, 0);
+  if (!drawnDays.has(dateKey(cursor))) {
+    cursor.setDate(cursor.getDate() - 1);
+    if (!drawnDays.has(dateKey(cursor))) return 0;
+  }
+  let days = 0;
+  while (drawnDays.has(dateKey(cursor))) {
+    days += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return days;
+}

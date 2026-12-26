@@ -545,4 +545,30 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: '運勢スコアの平均' })).toBeInTheDocument();
     expect(screen.getByText('運勢スコア平均: 3.3点（大吉6点〜凶1点）')).toBeInTheDocument();
   });
+
+  it('連続で引いた日数が表示され、履歴が空のときは表示しない', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 27, 12, 0));
+    try {
+      const { unmount } = render(<App />);
+      expect(screen.queryByRole('heading', { name: '連続で引いた日数' })).not.toBeInTheDocument();
+      unmount();
+      const item = (id: string, day: number) => ({
+        id,
+        drawnAt: new Date(2026, 11, day, 9, 0).getTime(),
+        grade: '吉',
+        message: 'm',
+        categories: [],
+      });
+      localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify({ version: 1, items: [item('1', 27), item('2', 26), item('3', 25)] }),
+      );
+      render(<App />);
+      expect(screen.getByRole('heading', { name: '連続で引いた日数' })).toBeInTheDocument();
+      expect(screen.getByText('現在 3日連続')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
