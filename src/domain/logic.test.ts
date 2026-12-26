@@ -634,7 +634,13 @@ describe('consecutiveDrawDays（連続で引いた日数）', () => {
   const at = (day: number, hour = 9) => new Date(2026, 11, day, hour, 0).getTime();
 
   it('今日から遡って連続した日数を数え、同日の複数回は1日とする', () => {
-    const history = [make('1', at(27, 10)), make('2', at(27, 8)), make('3', at(26)), make('4', at(25)), make('5', at(23))];
+    const history = [
+      make('1', at(27, 10)),
+      make('2', at(27, 8)),
+      make('3', at(26)),
+      make('4', at(25)),
+      make('5', at(23)),
+    ];
     expect(consecutiveDrawDays(history, now)).toBe(3);
   });
 
