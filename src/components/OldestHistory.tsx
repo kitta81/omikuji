@@ -12,7 +12,7 @@ interface Props {
 export function OldestHistory({ history, now }: Props) {
   const oldest = oldestHistoryAt(history, now);
   if (oldest === null) {
-    return <Text c="dimmed">表示できる履歴はありません</Text>;
+    return <Text c="dimmed">表示できる最古の履歴はありません</Text>;
   }
   return (
     <Group gap="sm">
