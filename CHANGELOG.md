@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.14.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.13.0...omikuji-v0.14.0) (2026-12-27)
+
+
+### 新機能
+
+* 履歴の最古日を表示する ([#58](https://github.com/kitta81/omikuji/issues/58)) ([b037d1f](https://github.com/kitta81/omikuji/commit/b037d1f6d5f37721c7e552ac59f49ae334c0fb0e))
+
 ## [0.13.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.12.0...omikuji-v0.13.0) (2026-12-26)
 
 
