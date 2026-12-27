@@ -17,6 +17,7 @@ import {
   formatResultForCopy,
   gradeRates,
   lastDaikichiAt,
+  oldestHistoryAt,
   latestDrawnAtByGrade,
   MAX_HISTORY,
   recentFortuneTrend,
@@ -587,9 +588,7 @@ describe('formatHistoryAsCsv（履歴のCSVコピー）', () => {
 
   it('カンマ・ダブルクォート・改行を含む値はクォートして二重化する', () => {
     const history = [make({ message: 'a,b"c\nd' })];
-    expect(formatHistoryAsCsv(history).split('\n')[1]).toBe(
-      '2026/12/20 09:05,大吉,"a,b""c',
-    );
+    expect(formatHistoryAsCsv(history).split('\n')[1]).toBe('2026/12/20 09:05,大吉,"a,b""c');
     expect(formatHistoryAsCsv(history)).toContain('"a,b""c\nd"');
   });
 
@@ -704,5 +703,31 @@ describe('countHistoryByMonth（履歴の月別件数）', () => {
 
   it('履歴が空なら空配列を返す', () => {
     expect(countHistoryByMonth([], now)).toEqual([]);
+  });
+});
+
+describe('oldestHistoryAt（履歴の最古日）', () => {
+  const now = new Date(2026, 11, 27, 12, 0).getTime();
+  const make = (id: string, drawnAt: number): OmikujiResult => ({
+    id,
+    drawnAt,
+    grade: '吉',
+    message: 'm',
+    categories: [],
+  });
+  it('並び順に依存せず最も古い日時を返す', () => {
+    const history = [
+      make('1', new Date(2026, 11, 20, 9, 0).getTime()),
+      make('2', new Date(2026, 10, 15, 9, 0).getTime()),
+      make('3', new Date(2026, 11, 1, 9, 0).getTime()),
+    ];
+    expect(oldestHistoryAt(history, now)).toBe(new Date(2026, 10, 15, 9, 0).getTime());
+  });
+  it('未来日時の履歴は含めず、未来だけ・空なら null', () => {
+    const future = make('f', new Date(2027, 0, 1, 9, 0).getTime());
+    const past = make('p', new Date(2026, 11, 20, 9, 0).getTime());
+    expect(oldestHistoryAt([future, past], now)).toBe(past.drawnAt);
+    expect(oldestHistoryAt([future], now)).toBeNull();
+    expect(oldestHistoryAt([], now)).toBeNull();
   });
 });

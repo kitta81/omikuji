@@ -629,4 +629,30 @@ describe('App', () => {
       vi.useRealTimers();
     }
   });
+
+  it('履歴の最古日が表示され、履歴が空のときは表示しない', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 27, 12, 0));
+    try {
+      const { unmount } = render(<App />);
+      expect(screen.queryByRole('heading', { name: '履歴の最古日' })).not.toBeInTheDocument();
+      unmount();
+      const item = (id: string, month: number, day: number) => ({
+        id,
+        drawnAt: new Date(2026, month - 1, day, 9, 0).getTime(),
+        grade: '吉',
+        message: 'm',
+        categories: [],
+      });
+      localStorage.setItem(
+        HISTORY_KEY,
+        JSON.stringify({ version: 1, items: [item('1', 12, 20), item('2', 11, 15)] }),
+      );
+      render(<App />);
+      expect(screen.getByRole('heading', { name: '履歴の最古日' })).toBeInTheDocument();
+      expect(screen.getByText('最古の履歴: 2026/11/15')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
