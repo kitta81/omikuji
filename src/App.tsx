@@ -13,6 +13,7 @@ import { LastDaikichi } from './components/LastDaikichi';
 import { LatestByGrade } from './components/LatestByGrade';
 import { MonthlyGradeCounts } from './components/MonthlyGradeCounts';
 import { MonthlyHistoryCounts } from './components/MonthlyHistoryCounts';
+import { OldestHistory } from './components/OldestHistory';
 import { RecentDaikichiCount } from './components/RecentDaikichiCount';
 import { ResultCard } from './components/ResultCard';
 import { YearlyGradeCounts } from './components/YearlyGradeCounts';
@@ -85,6 +86,12 @@ export default function App() {
             <Stack gap="sm">
               <Title order={3}>履歴の月別件数</Title>
               <MonthlyHistoryCounts history={history} now={now} />
+            </Stack>
+          )}
+          {history.length > 0 && (
+            <Stack gap="sm">
+              <Title order={3}>履歴の最古日</Title>
+              <OldestHistory history={history} now={now} />
             </Stack>
           )}
           {history.length > 0 && (

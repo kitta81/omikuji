@@ -407,3 +407,17 @@ export function countHistoryByMonth(history: OmikujiResult[], now: number): Mont
     .sort(([a], [b]) => b.localeCompare(a))
     .map(([label, count]) => ({ label, count }));
 }
+
+// 履歴の中で最も古い引いた日時（epochミリ秒）。未来日時の履歴は含めず、
+// 対象がなければ null。履歴の並びに依存しない。保存データには持たない。
+// 履歴は最大20件のため、判定もその範囲になる。
+export function oldestHistoryAt(history: OmikujiResult[], now: number): number | null {
+  let oldest: number | null = null;
+  for (const result of history) {
+    if (result.drawnAt > now) continue;
+    if (oldest === null || result.drawnAt < oldest) {
+      oldest = result.drawnAt;
+    }
+  }
+  return oldest;
+}
