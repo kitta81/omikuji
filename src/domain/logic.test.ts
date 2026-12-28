@@ -20,6 +20,7 @@ import {
   oldestHistoryAt,
   latestDrawnAtByGrade,
   MAX_HISTORY,
+  maxGradeScore,
   medianGradeScore,
   recentFortuneTrend,
 } from './logic';
@@ -649,6 +650,26 @@ describe('medianGradeScore（運勢スコアの中央値）', () => {
 
   it('履歴が空ならnullを返す', () => {
     expect(medianGradeScore([])).toBeNull();
+  });
+});
+
+describe('maxGradeScore（運勢スコアの最大値）', () => {
+  const make = (id: string, grade: FortuneGrade): OmikujiResult => ({
+    id,
+    drawnAt: 0,
+    grade,
+    message: 'm',
+    categories: [],
+  });
+
+  it('履歴全体の最大スコアを返す', () => {
+    expect(maxGradeScore([make('1', '吉'), make('2', '大吉'), make('3', '凶')])).toBe(6);
+    expect(maxGradeScore([make('1', '末吉'), make('2', '凶')])).toBe(2);
+    expect(maxGradeScore([make('1', '中吉')])).toBe(5);
+  });
+
+  it('履歴が空ならnullを返す', () => {
+    expect(maxGradeScore([])).toBeNull();
   });
 });
 
