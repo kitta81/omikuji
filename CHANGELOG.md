@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.14.0...omikuji-v0.15.0) (2026-12-28)
+
+
+### 新機能
+
+* 運勢スコアの中央値表示を追加する ([#63](https://github.com/kitta81/omikuji/issues/63)) ([9c65f54](https://github.com/kitta81/omikuji/commit/9c65f54df4df617fa16126cbd40f5dea77cb7a76))
+* 運勢スコアの最大値表示を追加する ([#66](https://github.com/kitta81/omikuji/issues/66)) ([c90fdbc](https://github.com/kitta81/omikuji/commit/c90fdbc27072a0fae8bd63b8bb8250cbe74006e9))
+
 ## [0.14.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.13.0...omikuji-v0.14.0) (2026-12-27)
 
 
