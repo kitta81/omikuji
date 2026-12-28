@@ -359,6 +359,16 @@ export function averageGradeScore(history: OmikujiResult[]): number | null {
   return Math.round((total / history.length) * 10) / 10;
 }
 
+// 履歴全体（直近の結果を含む）の運勢スコア中央値を返す。スコアを昇順に並べ、
+// 奇数件では中央の値、偶数件では中央2値の平均。履歴が空なら null。
+// 保存データには持たない。履歴は最大20件のため、集計もその範囲になる。
+export function medianGradeScore(history: OmikujiResult[]): number | null {
+  if (history.length === 0) return null;
+  const sorted = history.map((result) => GRADE_SCORES[result.grade]).sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
 // 現在連続で引いている日数。今日引いていれば今日から、今日引いて
 // いなければ昨日から遡って、引いた日が連続する日数を数える。
 // 同じ日に複数回引いても1日とし、未来日時の履歴は含めない。

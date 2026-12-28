@@ -20,6 +20,7 @@ import {
   oldestHistoryAt,
   latestDrawnAtByGrade,
   MAX_HISTORY,
+  medianGradeScore,
   recentFortuneTrend,
 } from './logic';
 import type { FortuneGrade, OmikujiResult } from './types';
@@ -619,6 +620,35 @@ describe('averageGradeScore（運勢スコアの平均）', () => {
 
   it('履歴が空ならnullを返す', () => {
     expect(averageGradeScore([])).toBeNull();
+  });
+});
+
+describe('medianGradeScore（運勢スコアの中央値）', () => {
+  const make = (id: string, grade: FortuneGrade): OmikujiResult => ({
+    id,
+    drawnAt: 0,
+    grade,
+    message: 'm',
+    categories: [],
+  });
+
+  it('奇数件では昇順の中央の値を返す', () => {
+    // 大吉6・吉3・凶1 → 昇順 1,3,6 → 3
+    expect(medianGradeScore([make('1', '大吉'), make('2', '吉'), make('3', '凶')])).toBe(3);
+    expect(medianGradeScore([make('1', '末吉')])).toBe(2);
+  });
+
+  it('偶数件では中央2値の平均を返す', () => {
+    // 中吉5・小吉4 → 4.5
+    expect(medianGradeScore([make('1', '中吉'), make('2', '小吉')])).toBe(4.5);
+    // 大吉6・大吉6・凶1・凶1 → 昇順 1,1,6,6 → 3.5
+    expect(
+      medianGradeScore([make('1', '大吉'), make('2', '大吉'), make('3', '凶'), make('4', '凶')]),
+    ).toBe(3.5);
+  });
+
+  it('履歴が空ならnullを返す', () => {
+    expect(medianGradeScore([])).toBeNull();
   });
 });
 
