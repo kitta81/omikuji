@@ -6,6 +6,7 @@ import { FortuneTrend } from './components/FortuneTrend';
 import { GradeCounts } from './components/GradeCounts';
 import { GradeRates } from './components/GradeRates';
 import { GradeScoreAverage } from './components/GradeScoreAverage';
+import { GradeScoreMax } from './components/GradeScoreMax';
 import { GradeScoreMedian } from './components/GradeScoreMedian';
 import { HistoryCopyButton } from './components/HistoryCopyButton';
 import { HistoryCsvCopyButton } from './components/HistoryCsvCopyButton';
@@ -129,6 +130,12 @@ export default function App() {
             <Stack gap="sm">
               <Title order={3}>運勢スコアの中央値</Title>
               <GradeScoreMedian history={history} />
+            </Stack>
+          )}
+          {history.length > 0 && (
+            <Stack gap="sm">
+              <Title order={3}>運勢スコアの最大値</Title>
+              <GradeScoreMax history={history} />
             </Stack>
           )}
           {history.length > 0 && (
