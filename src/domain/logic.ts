@@ -376,6 +376,13 @@ export function maxGradeScore(history: OmikujiResult[]): number | null {
   return Math.max(...history.map((result) => GRADE_SCORES[result.grade]));
 }
 
+// 履歴全体（直近の結果を含む）の運勢スコア最小値を返す。履歴が空なら null。
+// 保存データには持たない。履歴は最大20件のため、集計もその範囲になる。
+export function minGradeScore(history: OmikujiResult[]): number | null {
+  if (history.length === 0) return null;
+  return Math.min(...history.map((result) => GRADE_SCORES[result.grade]));
+}
+
 // 現在連続で引いている日数。今日引いていれば今日から、今日引いて
 // いなければ昨日から遡って、引いた日が連続する日数を数える。
 // 同じ日に複数回引いても1日とし、未来日時の履歴は含めない。

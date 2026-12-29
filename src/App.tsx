@@ -8,6 +8,7 @@ import { GradeRates } from './components/GradeRates';
 import { GradeScoreAverage } from './components/GradeScoreAverage';
 import { GradeScoreMax } from './components/GradeScoreMax';
 import { GradeScoreMedian } from './components/GradeScoreMedian';
+import { GradeScoreMin } from './components/GradeScoreMin';
 import { HistoryCopyButton } from './components/HistoryCopyButton';
 import { HistoryCsvCopyButton } from './components/HistoryCsvCopyButton';
 import { HistoryList } from './components/HistoryList';
@@ -136,6 +137,12 @@ export default function App() {
             <Stack gap="sm">
               <Title order={3}>運勢スコアの最大値</Title>
               <GradeScoreMax history={history} />
+            </Stack>
+          )}
+          {history.length > 0 && (
+            <Stack gap="sm">
+              <Title order={3}>運勢スコアの最小値</Title>
+              <GradeScoreMin history={history} />
             </Stack>
           )}
           {history.length > 0 && (
