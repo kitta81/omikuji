@@ -21,6 +21,7 @@ import {
   latestDrawnAtByGrade,
   MAX_HISTORY,
   maxGradeScore,
+  minGradeScore,
   medianGradeScore,
   recentFortuneTrend,
 } from './logic';
@@ -670,6 +671,26 @@ describe('maxGradeScore（運勢スコアの最大値）', () => {
 
   it('履歴が空ならnullを返す', () => {
     expect(maxGradeScore([])).toBeNull();
+  });
+});
+
+describe('minGradeScore（運勢スコアの最小値）', () => {
+  const make = (id: string, grade: FortuneGrade): OmikujiResult => ({
+    id,
+    drawnAt: 0,
+    grade,
+    message: 'm',
+    categories: [],
+  });
+
+  it('履歴全体の最小スコアを返す', () => {
+    expect(minGradeScore([make('1', '吉'), make('2', '大吉'), make('3', '凶')])).toBe(1);
+    expect(minGradeScore([make('1', '末吉'), make('2', '小吉')])).toBe(2);
+    expect(minGradeScore([make('1', '中吉')])).toBe(5);
+  });
+
+  it('履歴が空ならnullを返す', () => {
+    expect(minGradeScore([])).toBeNull();
   });
 });
 
