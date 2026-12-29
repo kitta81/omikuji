@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.15.0...omikuji-v0.16.0) (2026-12-29)
+
+
+### 新機能
+
+* 運勢スコアの最小値を表示する ([#68](https://github.com/kitta81/omikuji/issues/68)) ([2710e18](https://github.com/kitta81/omikuji/commit/2710e189e3107039b6ca6c432d5d11d5c9be6076))
+
 ## [0.15.0](https://github.com/kitta81/omikuji/compare/omikuji-v0.14.0...omikuji-v0.15.0) (2026-12-28)
 
 
